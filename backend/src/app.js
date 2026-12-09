@@ -7,6 +7,7 @@ const programsRouter = require('./modules/programs/program.routes');
 const eligibilityRouter = require('./modules/eligibility/eligibility.routes');
 const reportsRouter = require('./modules/reports/report.routes');
 const lifecycleRouter = require('./modules/lifecycle/lifecycle.routes');
+const geoRouter = require('./modules/geo/geo.routes');
 
 const app = express();
 const apiRouter = express.Router();
@@ -33,6 +34,7 @@ apiRouter.use('/programs', programsRouter);
 apiRouter.use('/eligibility', eligibilityRouter);
 apiRouter.use('/dashboard', reportsRouter);
 apiRouter.use('/reports/impact', reportsRouter);
+apiRouter.use('/geo', geoRouter);
 apiRouter.use('/', lifecycleRouter);
 
 app.use('/api', apiRouter);
