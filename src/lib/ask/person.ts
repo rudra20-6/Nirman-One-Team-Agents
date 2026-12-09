@@ -88,3 +88,43 @@ function describe(b: PersonBundle, aspect: Aspect): PersonOutcome {
   facts.push({ label: "N1 ID", value: p.n1Id }, { label: "Programs", value: [...new Set(b.enrollments.map((e) => programName(e.program)))].join(", ") || "none" }, { label: "Records joined", value: String(b.sources.length) });
   return { kind: "answer", n1Id: p.n1Id, text, facts, sources };
 }
+
+/** Everything the record holds about one person, as plain lines. The only thing a model is allowed to talk about. */
+export function factsText(b: PersonBundle): string {
+  const p = b.person;
+  const age = ageOn(p.dob);
+  const L: string[] = [];
+  L.push(`Name: ${p.fullName}. N1 ID: ${p.n1Id}.`);
+  L.push(`Gender: ${p.gender === "F" ? "female" : p.gender === "M" ? "male" : "other / not recorded"}. Age: ${age ?? "unknown"}. District: ${districtLabel(p.district) || "unknown"}.`);
+  L.push(`Education: ${p.educationLevel ? EDUCATION_LABEL[p.educationLevel] : "not recorded"}${p.degree ? `, ${p.degree}` : ""}${p.passoutYear ? `, passed out ${p.passoutYear}` : ""}.`);
+  L.push(`Contact: mobile ${p.phone ?? "not recorded"}; email ${p.email ?? "not recorded"}; guardian ${p.guardianName ?? "not recorded"}.`);
+  L.push(`Consent to be contacted about other programs: ${p.consentReferral ? "yes" : "no"}.`);
+  for (const e of b.enrollments) {
+    const where = e.site_name ?? (e.details.employer as string) ?? (e.details.school as string) ?? "";
+    const d = e.details as Record<string, unknown>;
+    const extra = [d.attendancePct != null ? `attendance ${d.attendancePct}%` : "", d.certified === true ? "certified" : "", d.dropoutReason ? `dropout reason: ${d.dropoutReason}` : "", d.role ? `role: ${d.role}` : "", d.monthlySalary ? `salary ${d.monthlySalary} per month` : ""].filter(Boolean).join(", ");
+    L.push(`Enrolment: ${programName(e.program)}, ${ENROLLMENT_STATUS_LABEL[e.status] ?? e.status}${e.course ? `, ${e.course}` : e.details.class ? `, Class ${e.details.class}` : ""}${where ? ` at ${where}` : ""}, from ${e.started_on ?? "unknown"} to ${e.ended_on ?? "now"}${extra ? ` (${extra})` : ""}.`);
+  }
+  for (const e of b.events.slice(-14)) L.push(`Event ${e.occurred_on}: ${e.title}.`);
+  for (const [code, r] of Object.entries(b.eligibility) as [ProgramCode, PersonBundle["eligibility"][ProgramCode]][]) {
+    const fails = r.checks.filter((c) => c.status !== "pass").map((c) => `${c.label}: ${c.detail}`);
+    L.push(`Eligibility for ${programName(code)}: ${r.verdict === "eligible" ? "eligible" : r.verdict === "needs_info" ? "needs more information" : "not eligible"}${fails.length ? ` (${fails.join("; ")})` : ""}.`);
+  }
+  for (const o of b.outreach.filter((x) => x.status === "open")) L.push(`Reach-out suggestion (${RULE_BY_ID[o.rule_id]?.title ?? o.rule_id}): ${o.reason}`);
+  L.push(`Messages sent from the platform: ${b.messages.length}.`);
+  L.push(`Portal records: ${b.sources.map((x) => `${programName(x.portal)} ${x.portal_record_id}`).join(", ") || "none"}.`);
+  return L.join("\n");
+}
+
+/** Answer by exact N1 ID (used by the Ask panel on a profile, where the person is already known). */
+export async function answerPersonId(n1Id: string, aspect: Aspect): Promise<(PersonOutcome & { kind: "answer" }) | null> {
+  const b = await getPerson(n1Id);
+  if (!b) return null;
+  return describe(b, aspect) as PersonOutcome & { kind: "answer" };
+}
+
+export async function personFacts(n1Id: string) {
+  const b = await getPerson(n1Id);
+  if (!b) return null;
+  return { facts: factsText(b), first: b.person.fullName.split(" ").find((w) => w.length > 1 && !w.endsWith(".")) ?? b.person.fullName, name: b.person.fullName, n1Id: b.person.n1Id };
+}

@@ -5,7 +5,8 @@ import { Plus, X, ArrowCounterClockwise, SlidersHorizontal } from "@phosphor-ico
 import { PROGRAMS, PROGRAM_BY_CODE, type ProgramCode } from "@/lib/programs";
 import { CATALOG } from "@/lib/ask/catalog";
 import { btnClass, cx } from "@/components/ui/kit";
-import { ChartCard, Lines, HBars, VBars, StackedShare, type Series } from "./charts";
+import { ChartCard, Lines, HBars, VBars, StackedShare, Donut, type Series } from "./charts";
+import { IndiaMap, type GeoRow } from "./india-map";
 
 const pctf = (n: number) => `${Math.round(n)}%`;
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -19,6 +20,8 @@ export interface StatsData {
   retention: { check: string; reached: number; retained: number }[];
   sources: { source: string; registered: number; placed: number; median_salary: number | null }[];
   districts: { district: string; people: number }[];
+  status: { program: string; status: string; n: number }[];
+  geo: GeoRow[];
 }
 
 const OUTCOME_PARTS: Series[] = [
@@ -29,6 +32,7 @@ const OUTCOME_PARTS: Series[] = [
 
 interface Custom {
   id: string;
+  kind?: "auto" | "pie";
   metric: string;
   groupBy: string;
   program: string;
@@ -41,6 +45,7 @@ interface Def {
   title: string;
   /** programs it is relevant to (empty = all) */
   programs: string[];
+  wide?: boolean;
   node: ReactNode;
 }
 
@@ -53,6 +58,12 @@ export function StatsView({ d }: { d: StatsData }) {
   const cohortRows = d.cohorts.map((c) => ({ year: String(c.year), pct: (c.course / c.passed) * 100 }));
   const retRows = d.retention.map((r) => ({ check: r.check, pct: r.reached ? (r.retained / r.reached) * 100 : 0 }));
 
+  const STATUS_FILL: Record<string, string> = { applied: "#c9ccd2", active: "#254fad", completed: "#1d7a46", placed: "#0a2e0e", left_job: "#a86a00", dropped: "#b42318" };
+  const STATUS_NAME: Record<string, string> = { applied: "Applied", active: "Active", completed: "Completed", placed: "Placed", left_job: "Left job", dropped: "Dropped out" };
+  const mixData = d.program
+    ? d.status.filter((x) => x.program === d.program).map((x) => ({ label: STATUS_NAME[x.status] ?? x.status, value: x.n, color: STATUS_FILL[x.status] }))
+    : progs.map((p) => ({ label: p.shortName, value: d.status.filter((x) => x.program === p.code).reduce((a, b) => a + b.n, 0), color: p.color }));
+
   const defs: Def[] = useMemo(
     () => [
       {
@@ -62,6 +73,16 @@ export function StatsView({ d }: { d: StatsData }) {
         node: (
           <ChartCard title="Enrolments started per year" note="Full years to date; 2027 batches already booked are not counted." table={{ head: ["Year", ...progs.map((p) => p.shortName)], rows: yearRows.map((r) => [r.year, ...progs.map((p) => Number((r as Record<string, unknown>)[p.code]))]) }}>
             <Lines data={yearRows} x="year" series={series} height={210} />
+          </ChartCard>
+        ),
+      },
+      {
+        id: "mix",
+        title: d.program ? "Outcome mix" : "Share by program",
+        programs: [],
+        node: (
+          <ChartCard title={d.program ? "Where enrolments stand" : "Enrolments by program"} note={d.program ? "Share of enrolments by current status." : "Share of all enrolments. Hover a slice."} table={{ head: [d.program ? "Status" : "Program", "Enrolments"], rows: mixData.map((x) => [x.label, x.value]) }}>
+            <Donut data={mixData} centerLabel="Enrolments" />
           </ChartCard>
         ),
       },
@@ -125,13 +146,25 @@ export function StatsView({ d }: { d: StatsData }) {
           </ChartCard>
         ),
       },
+      {
+        id: "map",
+        title: "Map of India",
+        programs: [],
+        wide: true,
+        node: (
+          <ChartCard title="Where programs reach" note="People by state. Choose one or more programs." table={{ head: ["State", "Program", "People"], rows: d.geo.map((g) => [g.state.toUpperCase(), PROGRAM_BY_CODE[g.program as ProgramCode]?.shortName ?? g.program, g.n]) }}>
+            <IndiaMap data={d.geo} />
+          </ChartCard>
+        ),
+      },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [d],
   );
 
   const relevant = defs.filter((x) => !x.programs.length || !d.program || x.programs.includes(d.program));
-  const defaults = relevant.slice(0, 4).map((x) => x.id);
+  const pref = ["byYear", "mix", "map"];
+  const defaults = [...pref.filter((id) => relevant.some((r) => r.id === id)), ...relevant.filter((r) => !pref.includes(r.id)).slice(0, 1).map((r) => r.id)];
   const [on, setOn] = useState<string[]>(defaults);
   const [customs, setCustoms] = useState<Custom[]>([]);
   const [builder, setBuilder] = useState(false);
@@ -198,7 +231,7 @@ export function StatsView({ d }: { d: StatsData }) {
           {relevant
             .filter((x) => on.includes(x.id))
             .map((x) => (
-              <Removable key={x.id} onRemove={() => toggle(x.id)}>
+              <Removable key={x.id} wide={x.wide} onRemove={() => toggle(x.id)}>
                 {x.node}
               </Removable>
             ))}
@@ -214,9 +247,9 @@ export function StatsView({ d }: { d: StatsData }) {
 }
 
 /** Wraps a chart with a small remove button in its corner. */
-function Removable({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
+function Removable({ children, onRemove, wide }: { children: ReactNode; onRemove: () => void; wide?: boolean }) {
   return (
-    <div className="group relative">
+    <div className={cx("group relative", wide && "lg:col-span-2")}>
       <button onClick={onRemove} aria-label="Remove chart" title="Remove chart" className="absolute top-3.5 right-[84px] z-10 grid h-6 w-6 place-items-center rounded-full text-faint opacity-0 transition-opacity hover:bg-paper-2 hover:text-ink group-hover:opacity-100 focus:opacity-100">
         <X size={12} />
       </button>
@@ -236,6 +269,7 @@ function Builder({ program, onAdd }: { program: string | null; onAdd: (c: Custom
   const [prog, setProg] = useState(program ?? "");
   const [gender, setGender] = useState("");
   const [fromYear, setFromYear] = useState("");
+  const [kind, setKind] = useState<"auto" | "pie">("auto");
   return (
     <div className="mb-6 rounded-[12px] bg-sig-cream p-5">
       <div className="mb-3 text-[14px] font-medium">Build a chart from the registry</div>
@@ -289,7 +323,14 @@ function Builder({ program, onAdd }: { program: string | null; onAdd: (c: Custom
             ))}
           </select>
         </label>
-        <button className={btnClass("primary")} onClick={() => onAdd({ id: `c${Date.now()}`, metric, groupBy, program: prog, gender, fromYear })}>
+        <label>
+          <span className="mb-1 block text-ink/70">Chart</span>
+          <select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "auto" | "pie")}>
+            <option value="auto">Best fit</option>
+            <option value="pie">Pie / donut (counts only)</option>
+          </select>
+        </label>
+        <button className={btnClass("primary")} onClick={() => onAdd({ id: `c${Date.now()}`, kind, metric, groupBy, program: prog, gender, fromYear })}>
           Add chart
         </button>
       </div>
@@ -339,7 +380,9 @@ function CustomChart({ spec }: { spec: Custom }) {
   const isYear = spec.groupBy === "year_started";
   return (
     <ChartCard title={heading} note={[r.filters.join(" · "), r.note, r.hidden ? `${r.hidden} small groups hidden` : ""].filter(Boolean).join(" · ") || "Your chart"} table={{ head: [r.by ?? "Measure", r.label], rows: r.rows.map((x) => [x.label, fmtV(x.value)]) }}>
-      {r.rows.length === 1 && !spec.groupBy ? (
+      {spec.kind === "pie" && spec.groupBy && !r.unit && r.rows.length > 1 ? (
+        <Donut data={r.rows.map((x) => ({ label: x.label, value: x.value }))} centerLabel={r.label} format={fmtV} />
+      ) : r.rows.length === 1 && !spec.groupBy ? (
         <div className="py-8 text-center text-[3rem] leading-none tracking-[-0.03em] tabular">{fmtV(r.rows[0].value)}</div>
       ) : isYear ? (
         <VBars data={r.rows} x="label" value="value" format={fmtV} height={210} />

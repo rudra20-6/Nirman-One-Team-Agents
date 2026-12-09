@@ -10,8 +10,9 @@ import { rows, getDb, schema } from "@/db/client";
 import { CATALOG } from "./catalog";
 import { compile, PlanError } from "./compile";
 import { preGuard, R10, R11, R12, type Refusal } from "./guard";
-import { planQuestion } from "./llm";
-import { answerPerson } from "./person";
+import { planQuestion, aspectOf, mentionsPerson } from "./llm";
+import { narrateGroup, narratePerson } from "./narrate";
+import { answerPerson, answerPersonId, personFacts } from "./person";
 import type { QueryPlan } from "./plan";
 import type { Staff } from "../auth";
 
@@ -24,6 +25,10 @@ export interface AskResponse {
   facts?: { label: string; value: string }[];
   options?: { n1Id: string; label: string }[];
   chart?: AskChart | null;
+  /** the person this answer is about, so a follow-up ("and their phone?") knows who "they" are */
+  personId?: string;
+  /** how the sentence was written: by a model from the returned rows, or the standard wording */
+  wording?: string;
   plan?: QueryPlan;
   sql?: string;
   planner?: string;
@@ -85,7 +90,17 @@ function refusal(r: Refusal, started: number, extra: Partial<AskResponse> = {}):
   return { kind: "refused", rule: r.rule, title: r.title, text: r.message, ms: Date.now() - started, suggestions: SUGGEST.slice(0, 4), ...extra };
 }
 
-export async function ask(question: string, staff: Staff): Promise<AskResponse> {
+export interface AskOptions {
+  /** the person is already known (the Ask panel on a profile) */
+  personId?: string;
+  /** the person from the previous answer, for follow-ups */
+  lastPersonId?: string;
+  history?: { q: string; plan?: QueryPlan }[];
+}
+
+const FOLLOW_UP = /\b(he|she|they|them|their|his|her|him|this person|that person)\b|^(and|what about|how about)\b|\b(eligib|contact|phone|email|journey|history|reach|outreach|message|status|ids?)\b/i;
+
+export async function ask(question: string, staff: Staff, opts: AskOptions = {}): Promise<AskResponse> {
   const t0 = Date.now();
   const log = async (res: AskResponse, plan?: unknown) => {
     try {
@@ -99,10 +114,23 @@ export async function ask(question: string, staff: Staff): Promise<AskResponse> 
 
   const g = preGuard(question, staff.role);
   if (g) return log(refusal(g, t0));
+  // a funder account never gets individual records: refuse before any model is asked
+  if (staff.role === "viewer" && (opts.personId || mentionsPerson(question))) return log(refusal(R11, t0));
+
+  /* ---------------- a known person: the Ask panel on a profile, or a follow-up like "and their phone?" */
+  const scoped = opts.personId ?? (opts.lastPersonId && !mentionsPerson(question) && FOLLOW_UP.test(question) ? opts.lastPersonId : undefined);
+  if (scoped) {
+    if (staff.role === "viewer") return log(refusal(R11, t0));
+    const pf = await personFacts(scoped);
+    if (!pf) return log(refusal(R10("that person no longer exists"), t0));
+    const plain = await answerPersonId(scoped, aspectOf(question));
+    const nar = await narratePerson(question, pf.facts);
+    return log({ kind: "answer", text: nar?.text ?? plain?.text ?? "I couldn't read that record.", facts: plain?.facts, sources: plain?.sources, personId: scoped, wording: nar ? `Written by ${nar.by} from this person's record only; every date and number checked` : "Standard wording (the local model was unavailable)", planner: "Person assistant", ms: Date.now() - t0 }, { intent: "person", person: { query: pf.n1Id, aspect: aspectOf(question) } });
+  }
 
   let planned;
   try {
-    planned = await planQuestion(question);
+    planned = await planQuestion(question, opts.history);
   } catch (e) {
     return log({ kind: "error", text: `I couldn't read that question (${(e as Error).message}).`, ms: Date.now() - t0 });
   }
@@ -119,7 +147,9 @@ export async function ask(question: string, staff: Staff): Promise<AskResponse> 
     const r = await answerPerson(plan.person.query, plan.person.aspect);
     if (r.kind === "none") return log({ kind: "refused", rule: "R10", title: "No such person", text: `I couldn't find anyone matching “${plan.person.query}”. Try the N1 ID, an old portal ID or the phone number. I won't guess.`, ms: Date.now() - t0, ...base }, plan);
     if (r.kind === "clarify") return log({ kind: "clarify", text: `More than one person matches “${plan.person.query}”. Which one?`, options: r.options, ms: Date.now() - t0, ...base }, plan);
-    return log({ kind: "answer", text: r.text, facts: r.facts, sources: r.sources, ms: Date.now() - t0, ...base }, plan);
+    const pf = await personFacts(r.n1Id);
+    const nar = pf ? await narratePerson(question, pf.facts) : null;
+    return log({ kind: "answer", text: nar?.text ?? r.text, facts: r.facts, sources: r.sources, personId: r.n1Id, wording: nar ? `Written by ${nar.by} from this person's record only; every date and number checked` : "Standard wording", ms: Date.now() - t0, ...base }, plan);
   }
 
   /* ---------------- aggregate */
@@ -153,8 +183,22 @@ export async function ask(question: string, staff: Staff): Promise<AskResponse> 
     if (suppressed) text += ` ${suppressed} group${suppressed > 1 ? "s" : ""} with fewer than 5 people are hidden.`;
     if (c.note) text += ` (${c.note}.)`;
 
+    // a friendlier sentence from the returned rows; falls back to the wording above if a figure does not check out
+    const nar = await narrateGroup({
+      question,
+      measure: c.metricLabel,
+      unit: unit === "%" ? "percent" : unit === "₹" ? "rupees" : undefined,
+      filters: c.filtersText,
+      groupedBy: plan.groupBy.map((g) => CATALOG[plan.source].dims[g].label.toLowerCase()),
+      caveat: c.note,
+      hidden: suppressed,
+      rows: out.map((r) => ({ label: plan.groupBy.length ? plan.groupBy.map((_, i) => String(r[`g${i}`] ?? "unknown")).join(" / ") : c.metricLabel, value: r.value === "<5" ? "hidden (fewer than 5)" : val(r.value) })),
+    });
+    const wording = nar ? `Written by ${nar.by} from the rows below; every figure checked against them` : "Standard wording";
+    if (nar) text = nar.text;
+
     return log(
-      { kind: "answer", text, table: { columns: c.columns.map(({ key, label, unit }) => ({ key, label, unit })), rows: out }, chart, sql: c.display, ms: Date.now() - t0, ...base },
+      { kind: "answer", text, table: { columns: c.columns.map(({ key, label, unit }) => ({ key, label, unit })), rows: out }, chart, sql: c.display, wording, ms: Date.now() - t0, ...base },
       plan,
     );
   } catch (e) {

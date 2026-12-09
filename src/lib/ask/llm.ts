@@ -30,18 +30,44 @@ Rules:
 - Years use filter field year_started. Women = gender F. Use "completion_rate" / "dropout_rate" / "placement_rate" only when a rate or percentage is asked for; otherwise "people" (each person once) or "enrolments".
 - Never invent fields, values or numbers. If unsure, refuse or clarify.`;
 
-async function gemini(question: string): Promise<QueryPlan> {
-  const { GoogleGenAI } = await import("@google/genai");
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const r = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
-    contents: question,
-    config: { systemInstruction: SYSTEM, responseMimeType: "application/json", responseJsonSchema: PLAN_JSON_SCHEMA, temperature: 0 },
-  });
-  return QueryPlan.parse(JSON.parse(r.text ?? "{}"));
+/** The configured model first, then a stable fallback (set GEMINI_FALLBACK_MODEL to change or empty to disable). */
+export function geminiModels(): string[] {
+  const first = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const fb = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-3.5-flash-lite";
+  return fb && fb !== first ? [first, fb] : [first];
 }
 
-async function ollama(question: string): Promise<QueryPlan> {
+export type History = { q: string; plan?: unknown }[];
+const withHistory = (question: string, h?: History) =>
+  h && h.length ? `Earlier in this conversation (the new question may be a follow-up such as "and for women?" or "what about last year"; reuse the earlier plan and change only what the new question changes):\n${h.slice(-3).map((x, i) => `${i + 1}. Q: ${x.q}${x.plan ? ` -> plan ${JSON.stringify(x.plan)}` : ""}`).join("\n")}\n\nNEW QUESTION: ${question}` : question;
+
+/** Which part of a person's record the question is about. */
+export function aspectOf(t: string): (typeof ASPECTS)[number] {
+  t = t.toLowerCase();
+  return /eligib/.test(t) ? "eligibility" : /phone|mobile|contact|email/.test(t) ? "contact" : /journey|history|timeline/.test(t) ? "journey" : /reach|outreach|follow/.test(t) ? "outreach" : /message|contacted|sms/.test(t) ? "messages" : /\bids?\b|portal id/.test(t) ? "ids" : /status|doing|now|current/.test(t) ? "status" : "summary";
+}
+
+async function gemini(question: string, history?: History): Promise<QueryPlan> {
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  // The preview model is sometimes overloaded (503). Try it, then a stable fallback, each with a short limit; after that the caller uses the built-in planner.
+  let lastErr: unknown;
+  for (const model of geminiModels()) {
+    try {
+      const r = await Promise.race([
+        ai.models.generateContent({ model, contents: withHistory(question, history), config: { systemInstruction: SYSTEM, responseMimeType: "application/json", responseJsonSchema: PLAN_JSON_SCHEMA, temperature: 0 } }),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`${model} took longer than 7 s`)), 7000)),
+      ]);
+      return QueryPlan.parse(JSON.parse(r.text ?? "{}"));
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+
+async function ollama(question: string, history?: History): Promise<QueryPlan> {
   const r = await fetch(`${process.env.OLLAMA_URL || "http://localhost:11434"}/api/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -54,7 +80,7 @@ async function ollama(question: string): Promise<QueryPlan> {
       options: { temperature: 0, num_ctx: 4096 },
       messages: [
         { role: "system", content: SYSTEM },
-        { role: "user", content: question },
+        { role: "user", content: withHistory(question, history) },
       ],
     }),
   });
@@ -205,17 +231,17 @@ function rules(q: string): QueryPlan {
 
 /* ------------------------------------------------------------------ entry */
 
-export async function planQuestion(question: string): Promise<Planned> {
+export async function planQuestion(question: string, history?: History): Promise<Planned> {
   const provider = (process.env.LLM_PROVIDER || "gemini").toLowerCase();
   const personal = mentionsPerson(question);
   const attempts: string[] = [];
 
-  const order: ("gemini" | "ollama")[] = personal ? ["ollama"] : provider === "ollama" ? ["ollama", "gemini"] : ["gemini", "ollama"];
+  const order: ("gemini" | "ollama")[] = personal ? ["ollama"] : provider === "ollama" ? ["ollama"] : ["gemini"];
   for (const p of order) {
     if (p === "gemini" && (!process.env.GEMINI_API_KEY || provider === "none")) continue;
     if (p === "ollama" && provider === "none") continue;
     try {
-      const plan = p === "gemini" ? await gemini(question) : await ollama(question);
+      const plan = p === "gemini" ? await gemini(question, history) : await ollama(question, history);
       return { plan, planner: p === "gemini" ? `Gemini (${process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"})` : `Ollama (${process.env.OLLAMA_MODEL || "qwen2.5:3b"}, local)` };
     } catch (e) {
       attempts.push(`${p}: ${(e as Error).message.slice(0, 80)}`);

@@ -129,3 +129,18 @@ export async function batchSummary(program: string | null) {
       (SELECT count(*) FROM enrollments e JOIN batches bb ON bb.id = e.batch_id WHERE bb.status = b.status ${prog(program, sql`bb.program`)})::int AS enrolled
     FROM batches b WHERE 1=1 ${prog(program, sql`b.program`)} GROUP BY 1`);
 }
+
+/** People per state and program (distinct people), for the India map. */
+export async function geoCounts() {
+  const { stateOf } = await import("./geo");
+  const r = await rows<{ district: string | null; program: string; n: number }>(sql`
+    SELECT p.district, e.program, count(DISTINCT p.n1_id)::int AS n
+    FROM enrollments e JOIN persons p ON p.n1_id = e.n1_id WHERE p.status = 'active' GROUP BY 1, 2`);
+  const acc = new Map<string, number>();
+  for (const x of r) {
+    const st = stateOf(x.district);
+    if (!st) continue;
+    acc.set(`${st}|${x.program}`, (acc.get(`${st}|${x.program}`) ?? 0) + x.n);
+  }
+  return [...acc].map(([k, n]) => ({ state: k.split("|")[0], program: k.split("|")[1], n }));
+}

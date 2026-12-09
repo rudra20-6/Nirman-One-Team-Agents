@@ -10,6 +10,7 @@ import { PROGRAM_BY_CODE, EDUCATION_LABEL, programName, type ProgramCode } from 
 import { RULE_BY_ID } from "@/lib/outreach";
 import { Panel, PanelTitle, KV, Chip, ProgramChip, ProgramDot, StatusPill, Table, fmtDate, Empty, btnClass, cx } from "@/components/ui/kit";
 import { Composer } from "@/components/messaging/composer";
+import { PersonAsk } from "@/components/ask/person-ask";
 import { OutreachStatusMenu } from "@/components/outreach/status-menu";
 
 const CHECK_ICON = { pass: CheckCircle, fail: XCircle, unknown: Question };
@@ -98,6 +99,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   </button>
                 }
               />
+              <PersonAsk n1Id={p.n1Id} name={p.fullName} />
               <a className={btnClass("secondary")} href={`/api/people/${p.n1Id}/export`}>
                 Export record (JSON)
               </a>

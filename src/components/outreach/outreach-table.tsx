@@ -97,7 +97,7 @@ export function OutreachTable({ items, allIds, total, canEdit }: { items: Outrea
           {allMatching && total > allIds.length && <span className="text-muted">(first {fmt(allIds.length)} by priority)</span>}
           <span className="ml-auto flex flex-wrap gap-2">
             <Composer
-              label={`${fmt(chosen.length)} people`}
+              label={chosen.length === 1 ? "1 person" : `${fmt(chosen.length)} people`}
               outreachIds={chosen}
               ruleId={ruleOfSelection}
               defaultChannel="sms"

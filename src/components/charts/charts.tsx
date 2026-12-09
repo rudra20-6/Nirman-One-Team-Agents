@@ -6,7 +6,7 @@
  * text in ink colours (never the series colour), a hover tooltip on every mark, and a table view on every chart.
  */
 import { useState, type ReactNode } from "react";
-import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, Cell } from "recharts";
+import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, Cell, PieChart, Pie } from "recharts";
 import { Table as TableIcon, ChartBar } from "@phosphor-icons/react";
 import { cx } from "@/components/ui/kit";
 
@@ -219,6 +219,72 @@ export function Legend({ series }: { series: Series[] }) {
           {s.label}
         </span>
       ))}
+    </div>
+  );
+}
+
+export interface Slice {
+  label: string;
+  value: number;
+  color?: string;
+}
+
+const SLICE_COLORS = ["#2a6fd0", "#c8552b", "#178a6a", "#c4880f", "#9b45b0", "#5b616b"];
+
+/** Donut: gaps between arcs, the total in the middle, a legend with value and share, hover lifts a slice. At most 6 slices; the rest fold into "Other". */
+export function Donut({ data, unit, centerLabel = "Total", format = nf, height = 230 }: { data: Slice[]; unit?: string; centerLabel?: string; format?: (n: number) => string; height?: number }) {
+  const [active, setActive] = useState<number | null>(null);
+  const sorted = [...data].filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
+  const top = sorted.slice(0, 6);
+  const rest = sorted.slice(6).reduce((a, b) => a + b.value, 0);
+  const slices = (rest > 0 ? [...top, { label: "Other", value: rest, color: "#c9ccd2" }] : top).map((s, i) => ({ ...s, color: s.color ?? SLICE_COLORS[i % SLICE_COLORS.length] }));
+  const total = slices.reduce((a, b) => a + b.value, 0) || 1;
+  const shown = active !== null ? slices[active] : null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+      <div className="relative shrink-0" style={{ width: height, height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={slices}
+              dataKey="value"
+              nameKey="label"
+              innerRadius="62%"
+              outerRadius="94%"
+              paddingAngle={2}
+              cornerRadius={4}
+              stroke="#fff"
+              strokeWidth={2}
+              startAngle={90}
+              endAngle={-270}
+              isAnimationActive={false}
+              onMouseEnter={(_, i) => setActive(i)}
+              onMouseLeave={() => setActive(null)}
+            >
+              {slices.map((s, i) => (
+                <Cell key={s.label} fill={s.color} fillOpacity={active === null || active === i ? 1 : 0.3} style={{ transition: "fill-opacity 150ms" }} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+          <div>
+            <div className="text-[12px] text-muted">{shown ? shown.label : centerLabel}</div>
+            <div className="font-display text-[1.75rem] leading-tight tabular">{format(shown ? shown.value : total)}</div>
+            {shown && <div className="text-[12px] text-muted tabular">{Math.round((shown.value / total) * 100)}%</div>}
+          </div>
+        </div>
+      </div>
+      <ul className="min-w-[180px] flex-1 space-y-1.5">
+        {slices.map((s, i) => (
+          <li key={s.label} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} className={cx("flex items-center gap-2 rounded-md px-2 py-1 text-[13px]", active === i && "bg-paper-2")}>
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} />
+            <span className="flex-1 truncate text-ink">{s.label}</span>
+            <span className="font-mono tabular text-ink-2">{format(s.value)}</span>
+            <span className="w-9 text-right font-mono text-[12px] text-muted tabular">{Math.round((s.value / total) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
