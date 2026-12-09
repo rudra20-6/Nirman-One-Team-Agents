@@ -104,8 +104,8 @@ const enrollBeneficiary = async (req, res) => {
     const failedChecks = evaluation.checks.filter((check) => !check.passed);
     throw httpError(409, failedChecks.map((check) => check.message).join(' '));
   }
-  if (eligibilityReview.rows[0]?.status !== 'eligible') {
-    throw httpError(409, 'A reviewer must mark the beneficiary eligible before enrollment.');
+  if (eligibilityReview.rows[0]?.status === 'not_eligible') {
+    throw httpError(409, 'This beneficiary was marked not eligible by a reviewer.');
   }
 
   const { rows } = await pool.query(

@@ -81,9 +81,10 @@ test('enrollment updates save the end date and clear it when reactivated', async
   assert.deepEqual(updateParameters[1], [enrollmentId, 'active', null]);
 });
 
-test('enrollment requires an eligible review and a completed prerequisite program', async (t) => {
+test('enrollment allows eligible beneficiaries without a review and blocks not_eligible reviews or unmet prerequisites', async (t) => {
   const beneficiaryIds = {
     eligible: 'ad8ca4f0-c7d6-4c36-a039-d4a3f401f4db',
+    noReview: '9f8e7d6c-5b4a-4321-8765-43210fedcba9',
     incomplete: 'a57f48be-e2d9-4da9-b493-a46c346a5f8c',
     notApproved: '676c3567-1ddc-4f3b-9a7a-a7bf0c16a564',
     expiredProgram: 'f420de70-f5a5-4132-907b-53a452535ddf',
@@ -93,6 +94,7 @@ test('enrollment requires an eligible review and a completed prerequisite progra
   const previousProgramId = '86856a9e-04ce-4224-9b46-c5000435bb86';
   const scenarios = {
     [beneficiaryIds.eligible]: { previousStatus: 'completed', reviewStatus: 'eligible' },
+    [beneficiaryIds.noReview]: { previousStatus: 'completed', reviewStatus: null },
     [beneficiaryIds.incomplete]: { previousStatus: 'active', reviewStatus: 'eligible' },
     [beneficiaryIds.notApproved]: { previousStatus: 'completed', reviewStatus: 'not_eligible' },
     [beneficiaryIds.expiredProgram]: { previousStatus: 'completed', reviewStatus: 'eligible' },
@@ -155,7 +157,8 @@ test('enrollment requires an eligible review and a completed prerequisite progra
       };
     }
     if (query.includes('SELECT status FROM eligibility_reviews')) {
-      return { rows: [{ status: scenarios[parameters[0]].reviewStatus }] };
+      const reviewStatus = scenarios[parameters[0]].reviewStatus;
+      return { rows: reviewStatus ? [{ status: reviewStatus }] : [] };
     }
     if (query.includes('INSERT INTO enrollments')) {
       insertCount += 1;
@@ -182,16 +185,19 @@ test('enrollment requires an eligible review and a completed prerequisite progra
   const eligibleResponse = await enroll(beneficiaryIds.eligible);
   assert.equal(eligibleResponse.status, 201);
 
+  const noReviewResponse = await enroll(beneficiaryIds.noReview);
+  assert.equal(noReviewResponse.status, 201);
+
   const incompleteResponse = await enroll(beneficiaryIds.incomplete);
   assert.equal(incompleteResponse.status, 409);
   assert.match((await incompleteResponse.json()).error, /marked completed/);
 
   const notApprovedResponse = await enroll(beneficiaryIds.notApproved);
   assert.equal(notApprovedResponse.status, 409);
-  assert.match((await notApprovedResponse.json()).error, /mark the beneficiary eligible/);
+  assert.match((await notApprovedResponse.json()).error, /marked not eligible/);
 
   const expiredResponse = await enroll(beneficiaryIds.expiredProgram, expiredProgramId);
   assert.equal(expiredResponse.status, 409);
   assert.match((await expiredResponse.json()).error, /Program is not currently active/);
-  assert.equal(insertCount, 1);
+  assert.equal(insertCount, 2);
 });
