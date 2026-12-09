@@ -402,7 +402,9 @@ export const generic: Adapter = {
     if (mapping.phone && s(get("phone")) && !r.identity.phone) r.warnings.push(`"${s(get("phone"))}" is not a valid mobile number`);
     const batch = s(get("batchId"));
     const st = s(get("status")).toLowerCase();
-    const status = st.startsWith("comp") ? "completed" : st.startsWith("drop") ? "dropped" : st.startsWith("act") || st.startsWith("ongo") ? "active" : "applied";
+    // status words the person confirmed on the preview (or the model drafted) win over the built-in guess
+    const custom = mapping["__status:" + st];
+    const status = custom ?? (st.startsWith("comp") ? "completed" : st.startsWith("drop") ? "dropped" : st.startsWith("act") || st.startsWith("ongo") ? "active" : "applied");
     if (program !== "HELPLINE") {
       r.enrollment = {
         program,

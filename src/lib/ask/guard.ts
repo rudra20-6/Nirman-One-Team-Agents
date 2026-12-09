@@ -31,6 +31,6 @@ export function preGuard(q: string, role: string): Refusal | null {
   return null;
 }
 
-export const R10 = (what: string) => R("R10", "I don't have that", `I can't answer that from the registry${what ? `: ${what}` : ""}. I can only use what's recorded: program, status, course, centre, batch, district, gender, age group, education, year, attendance, salary and reach-out status.`);
+export const R10 = (what: string) => R("R10", "I don't have that", `I can't answer that from the registry${what ? `: ${what.replace(/[.\s]+$/, "")}` : ""}. I can only use what's recorded: program, status, course, centre, batch, district, gender, age group, education, year, attendance, salary and reach-out status.`);
 export const R11 = R("R11", "Aggregates only for this account", "Funder accounts see counts and rates, not individual people. Ask about a group instead, for example “placement rate by district”.");
 export const R12 = (n: number) => R("R12", "Too few people to report", `${n} people match. Counts under 5 are hidden to protect individuals.`);
