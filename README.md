@@ -131,7 +131,7 @@ npm run seed                  # migrate them into one registry and create the de
 npm run dev                   # http://localhost:3000
 ```
 
-The generated files are already in the repository under `data/legacy`, so `datagen` is only needed to regenerate them with another seed.
+`data/legacy` is generated and not committed to git, so run `npm run datagen` once before `seed` (it is deterministic: the same seed gives the same files). The submission zip already includes the generated files.
 
 Demo accounts (all use the password `nirmaan123`):
 
