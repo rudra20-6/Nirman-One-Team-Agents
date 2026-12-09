@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PaperPlaneTilt, ShieldCheck, Prohibit, CaretDown, Sparkle } from "@phosphor-icons/react";
-import type { AskResponse } from "@/lib/ask";
+import type { AskResponse, AskChart } from "@/lib/ask";
+import { Lines, HBars, VBars } from "@/components/charts/charts";
 import { cx, Chip, N1 } from "@/components/ui/kit";
 
 interface Turn {
@@ -112,7 +113,7 @@ export function AskChat({ canSeePeople, provider }: { canSeePeople: boolean; pro
         <div className="rounded-[10px] border border-rule bg-panel p-4 text-[12.5px] text-ink-2">
           <div className="eyebrow mb-1.5">Question planner</div>
           {provider}
-          <p className="mt-1 text-[11.5px] text-muted">Switch in .env: LLM_PROVIDER=gemini, or ollama for a local Qwen3.5-9B / Gemma 4 E4B on the RTX 5060.</p>
+          <p className="mt-1 text-[11.5px] text-muted">Switch in .env: LLM_PROVIDER=gemini, or ollama for a local model such as qwen2.5:3b (1.9 GB) on the RTX 5060.</p>
         </div>
       </aside>
     </div>
@@ -154,9 +155,11 @@ function Answer({ r, onPick, onSuggest }: { r: AskResponse; onPick: (id: string)
         </div>
       )}
 
+      {r.chart && <AskChartView chart={r.chart} />}
+
       {r.table && r.table.rows.length > 0 && (
         <div className="mt-3 overflow-hidden rounded-[8px] border border-rule bg-panel">
-          {r.chart && r.chart.values.length > 1 && <MiniBars labels={r.chart.labels} values={r.chart.values} unit={r.chart.unit} />}
+          
           <table className="w-full text-[12.5px]">
             <thead>
               <tr className="border-b border-rule-strong bg-paper-2/60 text-left">
@@ -172,7 +175,7 @@ function Answer({ r, onPick, onSuggest }: { r: AskResponse; onPick: (id: string)
                 <tr key={i} className="border-b border-rule last:border-0">
                   {r.table!.columns.map((c, j) => (
                     <td key={c.key} className={cx("px-3 py-1.5", j === r.table!.columns.length - 1 && "text-right font-mono tabular")}>
-                      {row[c.key] === null || row[c.key] === undefined ? "—" : typeof row[c.key] === "number" ? Number(row[c.key]).toLocaleString("en-IN") + (c.unit === "%" ? "%" : "") : String(row[c.key]) + (c.unit === "%" && /^[\d.]+$/.test(String(row[c.key])) ? "%" : "")}
+                      {row[c.key] === null || row[c.key] === undefined ? "—" : c.key === "value" && typeof row[c.key] === "number" ? Number(row[c.key]).toLocaleString("en-IN") + (c.unit === "%" ? "%" : "") : String(row[c.key]) + (c.key === "value" && c.unit === "%" && /^[\d.]+$/.test(String(row[c.key])) ? "%" : "")}
                     </td>
                   ))}
                 </tr>
@@ -220,19 +223,20 @@ function Answer({ r, onPick, onSuggest }: { r: AskResponse; onPick: (id: string)
   );
 }
 
-function MiniBars({ labels, values, unit }: { labels: string[]; values: number[]; unit?: string }) {
-  const max = Math.max(...values, 1);
+const COLORS = ["#2a6fd0", "#c8552b", "#178a6a", "#c4880f", "#9b45b0"];
+
+function AskChartView({ chart }: { chart: AskChart }) {
+  const fmtV = (n: number) => (chart.unit === "%" ? `${n}%` : chart.unit === "₹" ? `₹${n.toLocaleString("en-IN")}` : n.toLocaleString("en-IN"));
   return (
-    <div className="space-y-1 border-b border-rule px-3 py-3">
-      {labels.slice(0, 10).map((l, i) => (
-        <div key={l + i} className="grid grid-cols-[minmax(0,150px)_1fr_56px] items-center gap-2 text-[11.5px]">
-          <span className="truncate text-ink-2">{l}</span>
-          <span className="h-[8px] rounded-full bg-paper-2">
-            <span className="block h-[8px] rounded-full bg-brand" style={{ width: `${(values[i] / max) * 100}%` }} />
-          </span>
-          <span className="text-right font-mono text-ink-2">{unit === "%" ? `${values[i]}%` : unit === "₹" ? `₹${values[i].toLocaleString("en-IN")}` : values[i].toLocaleString("en-IN")}</span>
-        </div>
-      ))}
+    <div className="mt-3 rounded-[10px] border border-rule bg-white p-4">
+      <div className="mb-2 text-[13px] font-medium text-ink">{chart.title}</div>
+      {chart.type === "lines" ? (
+        <Lines data={chart.data} x={chart.x} series={chart.series.map((s, i) => ({ ...s, color: COLORS[i % COLORS.length] }))} height={220} format={fmtV} />
+      ) : chart.type === "columns" ? (
+        <VBars data={chart.rows} x="label" value="value" format={fmtV} height={200} />
+      ) : (
+        <HBars data={chart.rows.slice(0, 10)} label="label" value="value" format={fmtV} />
+      )}
     </div>
   );
 }

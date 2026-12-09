@@ -23,7 +23,7 @@ export interface AskResponse {
   table?: { columns: { key: string; label: string; unit?: string }[]; rows: Record<string, string | number | null>[] };
   facts?: { label: string; value: string }[];
   options?: { n1Id: string; label: string }[];
-  chart?: { labels: string[]; values: number[]; unit?: string } | null;
+  chart?: AskChart | null;
   plan?: QueryPlan;
   sql?: string;
   planner?: string;
@@ -31,6 +31,43 @@ export interface AskResponse {
   sources?: string[];
   ms: number;
   suggestions?: string[];
+}
+
+/** A graph that fits the question: ranked bars, columns over time or age, or lines for a trend split by group. */
+export type AskChart =
+  | { type: "bars" | "columns"; title: string; unit?: string; rows: { label: string; value: number }[] }
+  | { type: "lines"; title: string; unit?: string; x: string; series: { key: string; label: string }[]; data: Record<string, string | number>[] };
+
+
+function buildChart(plan: QueryPlan, out: Record<string, string | number | null>[], metricLabel: string, unit?: string): AskChart | null {
+  const dims = CATALOG[plan.source].dims;
+  const num = (v: unknown) => (v === "<5" || v === null || v === undefined ? null : Number(v));
+  const ordered = (g: string) => dims[g]?.order === "asc";
+  if (plan.groupBy.length === 1) {
+    const rows = out.map((r) => ({ label: String(r.g0 ?? "unknown"), value: num(r.value) })).filter((r): r is { label: string; value: number } => r.value !== null);
+    if (rows.length < 2) return null;
+    return { type: ordered(plan.groupBy[0]) ? "columns" : "bars", title: `${metricLabel} by ${dims[plan.groupBy[0]].label.toLowerCase()}`, unit, rows: rows.slice(0, 12) };
+  }
+  if (plan.groupBy.length === 2) {
+    // a trend split by a few groups becomes a multi-line chart; two categories stay as a table
+    const t = plan.groupBy.findIndex((g) => g === "year_started");
+    if (t < 0) return null;
+    const cat = 1 - t;
+    const xs = [...new Set(out.map((r) => String(r[`g${t}`])))].filter((x) => x !== "null").sort();
+    const groups = [...new Set(out.map((r) => String(r[`g${cat}`] ?? "unknown")))];
+    if (groups.length < 2 || groups.length > 5 || xs.length < 2) return null;
+    const data = xs.map((x) => {
+      const row: Record<string, string | number> = { x };
+      for (const g of groups) {
+        const hit = out.find((r) => String(r[`g${t}`]) === x && String(r[`g${cat}`] ?? "unknown") === g);
+        const v = hit ? num(hit.value) : null;
+        row[g] = v ?? 0;
+      }
+      return row;
+    });
+    return { type: "lines", title: `${metricLabel} by ${dims[plan.groupBy[t]].label.toLowerCase()} and ${dims[plan.groupBy[cat]].label.toLowerCase()}`, unit, x: "x", series: groups.map((g) => ({ key: g, label: g })), data };
+  }
+  return null;
 }
 
 const SUGGEST = [
@@ -111,9 +148,7 @@ export async function ask(question: string, staff: Staff): Promise<AskResponse> 
     } else {
       const lead = out.filter((r) => r.value !== "<5").slice(0, 3).map((r) => `${plan.groupBy.map((_, i) => r[`g${i}`] ?? "unknown").join(" / ")} ${val(r.value)}`);
       text = `${c.metricLabel}${scope}, by ${plan.groupBy.map((g) => CATALOG[plan.source].dims[g].label.toLowerCase()).join(" and ")}: ${lead.join(", ")}${out.length > 3 ? ` and ${out.length - 3} more (see the table)` : ""}.`;
-      if (plan.groupBy.length === 1 && out.every((r) => typeof r.value === "number" || typeof r.value === "string")) {
-        chart = { labels: out.map((r) => String(r.g0 ?? "unknown")), values: out.map((r) => (r.value === "<5" ? 0 : Number(r.value))), unit };
-      }
+      chart = buildChart(plan, out, c.metricLabel, unit);
     }
     if (suppressed) text += ` ${suppressed} group${suppressed > 1 ? "s" : ""} with fewer than 5 people are hidden.`;
     if (c.note) text += ` (${c.note}.)`;

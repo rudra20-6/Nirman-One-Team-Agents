@@ -5,10 +5,12 @@ import { rows } from "@/db/client";
 import { requireStaff, canSeePII, canEdit } from "@/lib/session";
 import { programName } from "@/lib/programs";
 import { districtLabel } from "@/lib/normalize";
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, Stat, Table, N1, StatusPill, Chip, fmt, pct, btnClass } from "@/components/ui/kit";
 import { Composer } from "@/components/messaging/composer";
 
-export default async function BatchPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BatchPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+  const { page, size, offset } = getPaging(await searchParams);
   const staff = await requireStaff();
   const { id } = await params;
   const [b] = await rows<{ id: string; program: string; course: string; start_date: string; end_date: string; capacity: number; status: string; site: string; district: string | null }>(sql`
@@ -73,7 +75,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
               </tr>
             </thead>
             <tbody>
-              {roster.map((r) => (
+              {roster.slice(offset, offset + size).map((r) => (
                 <tr key={r.n1_id + r.ref}>
                   <td>
                     <N1 id={r.n1_id} />
@@ -96,6 +98,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
               ))}
             </tbody>
           </Table>
+          <Pagination path={`/stats/batches/${b.id}`} page={page} size={size} total={roster.length} />
         </Panel>
       )}
     </>

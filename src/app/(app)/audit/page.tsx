@@ -3,12 +3,14 @@ import { ShieldCheck, ShieldWarning } from "@phosphor-icons/react/dist/ssr";
 import { getDb, schema } from "@/db/client";
 import { requireStaff } from "@/lib/session";
 import { verifyAudit } from "@/lib/audit";
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, Table, N1, fmt } from "@/components/ui/kit";
 
-export default async function Audit() {
+export default async function Audit({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireStaff(["admin", "steward"]);
+  const { page, size, offset } = getPaging(await searchParams);
   const db = await getDb();
-  const [v, list] = await Promise.all([verifyAudit(), db.select().from(schema.auditLog).orderBy(desc(schema.auditLog.id)).limit(80)]);
+  const [v, list] = await Promise.all([verifyAudit(), db.select().from(schema.auditLog).orderBy(desc(schema.auditLog.id)).limit(size).offset(offset)]);
   return (
     <>
       <PageHeader eyebrow="Audit trail" title="Who did what" lede="Every import, merge, message, rule change and data export is written to an append-only log. Each entry contains a fingerprint of the one before it, so changing or deleting a past entry is detectable." />
@@ -46,6 +48,7 @@ export default async function Audit() {
             ))}
           </tbody>
         </Table>
+        <Pagination path="/audit" page={page} size={size} total={v.entries} />
       </Panel>
     </>
   );

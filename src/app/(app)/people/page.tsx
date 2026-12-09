@@ -5,9 +5,9 @@ import { requireStaff, canSeePII } from "@/lib/session";
 import { PROGRAMS, EDUCATION_LABEL } from "@/lib/programs";
 import { ageOn, districtLabel, maskPhone } from "@/lib/normalize";
 import { search } from "@/lib/search";
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, Table, N1, ProgramDot, fmt, Empty, StatusPill, btnClass, cx } from "@/components/ui/kit";
 
-const PAGE = 50;
 
 type Row = {
   n1_id: string;
@@ -28,7 +28,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
   const program = sp.program ?? "";
   const status = sp.status ?? "";
   const multi = sp.multi === "1";
-  const page = Math.max(1, Number(sp.page) || 1);
+  const { page, size, offset } = getPaging(sp);
 
   if (!canSeePII(staff))
     return (
@@ -43,7 +43,9 @@ export default async function People({ searchParams }: { searchParams: Promise<R
   let searched: Awaited<ReturnType<typeof search>> | null = null;
 
   if (q) {
-    searched = await search(q, 50);
+    const all = await search(q, 100);
+    total = all.length;
+    searched = all.slice(offset, offset + size);
   } else {
     const where: SQL[] = [sql`p.status = 'active'`];
     if (program) where.push(sql`EXISTS (SELECT 1 FROM enrollments e WHERE e.n1_id = p.n1_id AND e.program = ${program} ${status ? sql`AND e.status = ${status}` : sql``})`);
@@ -57,7 +59,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
         (SELECT count(*)::int FROM source_records s WHERE s.n1_id = p.n1_id) AS sources
       FROM persons p WHERE ${w}
       ORDER BY p.updated_at DESC, p.n1_id
-      LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`);
+      LIMIT ${size} OFFSET ${offset}`);
   }
 
   const qs = (over: Record<string, string | undefined>) => {
@@ -112,6 +114,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
               <Empty title={`No one matches “${q}”`}>Check the spelling, or try a phone number or an old portal ID instead.</Empty>
             </div>
           ) : (
+            <>
             <Table>
               <thead>
                 <tr>
@@ -156,6 +159,8 @@ export default async function People({ searchParams }: { searchParams: Promise<R
                 )}
               </tbody>
             </Table>
+            <Pagination path="/people" params={{ q }} page={page} size={size} total={total} />
+            </>
           )
         ) : (
           <>
@@ -204,23 +209,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
                 ))}
               </tbody>
             </Table>
-            <div className="flex items-center justify-between border-t border-rule px-4 py-3 text-[12px] text-muted">
-              <span>
-                {fmt((page - 1) * PAGE + 1)}–{fmt(Math.min(page * PAGE, total))} of {fmt(total)} people
-              </span>
-              <span className="flex gap-2">
-                {page > 1 && (
-                  <Link className={btnClass("secondary", "sm")} href={qs({ page: String(page - 1) })}>
-                    ← Previous
-                  </Link>
-                )}
-                {page * PAGE < total && (
-                  <Link className={btnClass("secondary", "sm")} href={qs({ page: String(page + 1) })}>
-                    Next →
-                  </Link>
-                )}
-              </span>
-            </div>
+            <Pagination path="/people" params={{ q, program, status, multi: multi ? "1" : "", district: sp.district }} page={page} size={size} total={total} />
           </>
         )}
       </Panel>

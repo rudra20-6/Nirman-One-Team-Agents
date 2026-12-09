@@ -105,7 +105,12 @@ export interface BatchRow {
   certified: number;
 }
 
-export async function batchTable(program: string | null, status: string | null, limit = 60) {
+export async function batchCount(program: string | null, status: string | null) {
+  const [r] = await rows<{ n: number }>(sql`SELECT count(*)::int AS n FROM batches b WHERE 1=1 ${prog(program, sql`b.program`)} ${status ? sql`AND b.status = ${status}` : sql``}`);
+  return r.n;
+}
+
+export async function batchTable(program: string | null, status: string | null, limit = 10, offset = 0) {
   return rows<BatchRow>(sql`
     SELECT b.id, b.program, b.course, s.name AS site, s.district, b.start_date, b.end_date, b.status, b.capacity,
       count(e.id)::int AS enrolled,
@@ -115,7 +120,7 @@ export async function batchTable(program: string | null, status: string | null, 
       count(e.id) FILTER (WHERE (e.details->>'certified')::boolean IS TRUE OR e.details->>'certificate' IS NOT NULL)::int AS certified
     FROM batches b JOIN sites s ON s.id = b.site_id LEFT JOIN enrollments e ON e.batch_id = b.id
     WHERE 1=1 ${prog(program, sql`b.program`)} ${status ? sql`AND b.status = ${status}` : sql``}
-    GROUP BY b.id, s.name, s.district ORDER BY b.start_date DESC, b.id LIMIT ${limit}`);
+    GROUP BY b.id, s.name, s.district ORDER BY b.start_date DESC, b.id LIMIT ${limit} OFFSET ${offset}`);
 }
 
 export async function batchSummary(program: string | null) {

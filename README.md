@@ -66,7 +66,7 @@ Measured against the generator's hidden truth: **precision ≈ 99.8%, recall ≈
 1. Obvious bad requests are refused **before any model runs**: instruction overrides, edits, predictions, "why" causality, sensitive
    attributes, ranking people, bulk contact lists, off-topic (rules `R1`–`R8`).
 2. A planner picks from a fixed **catalog** of metrics, groupings and filters and never writes SQL. Gemini
-   (`GEMINI_API_KEY`), a local model through Ollama (Qwen3.5-9B Q4_K_M fits an RTX 5060 8 GB; Gemma 4 E4B as fallback), or
+   (`GEMINI_API_KEY`), a local model through Ollama (default `qwen2.5:3b`, 1.9 GB, a non-thinking model; larger ones such as `qwen3:8b` or Gemma fit an RTX 5060 8 GB), or
    built-in rules with no model at all. Anything naming a person is planned locally only.
 3. A deterministic compiler turns the plan into parameterised SQL. Unknown fields are refused (`R10`), so "how many people have
    an MBA from IIT" gets "I don't have that", not a number.

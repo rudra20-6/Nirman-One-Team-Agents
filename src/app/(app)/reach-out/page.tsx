@@ -5,11 +5,11 @@ import { requireStaff, canSeePII, canEdit } from "@/lib/session";
 import { RULES } from "@/lib/outreach";
 import { PROGRAMS, programName } from "@/lib/programs";
 import { deliveryMode } from "@/lib/messaging";
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, ProgramDot, TabLinks, fmt, pct, cx, Empty, btnClass } from "@/components/ui/kit";
 import { OutreachTable, type OutreachItem } from "@/components/outreach/outreach-table";
 import { RecomputeButton } from "@/components/outreach/recompute-button";
 
-const PAGE = 50;
 const OWNERS = ["SCHOOL", "SKILLS", "WIT", "HIRING"];
 
 export default async function ReachOut({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -20,7 +20,7 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
   const status = sp.status ?? "open";
   const prio = sp.priority ?? "";
   const kind = sp.kind ?? "";
-  const page = Math.max(1, Number(sp.page) || 1);
+  const { page, size, offset } = getPaging(sp);
 
   const where: SQL[] = [];
   if (owner !== "ALL") where.push(sql`o.owner_program = ${owner}`);
@@ -41,7 +41,7 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
       FROM outreach o JOIN persons p ON p.n1_id = o.n1_id LEFT JOIN batches b ON b.id = o.suggested_batch_id
       ${w}
       ORDER BY o.priority, o.updated_at DESC, o.id
-      LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`),
+      LIMIT ${size} OFFSET ${offset}`),
     rows<{ id: number }>(sql`SELECT o.id FROM outreach o ${w} ORDER BY o.priority, o.id LIMIT 2000`),
   ]);
 
@@ -156,25 +156,7 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
         ) : (
           <OutreachTable items={items} allIds={ids.map((i) => i.id)} total={total} canEdit={canEdit(staff)} />
         )}
-        {pii && total > PAGE && (
-          <div className="flex items-center justify-between border-t border-rule px-4 py-3 text-[12px] text-muted">
-            <span>
-              {fmt((page - 1) * PAGE + 1)}–{fmt(Math.min(page * PAGE, total))} of {fmt(total)}
-            </span>
-            <span className="flex gap-2">
-              {page > 1 && (
-                <Link className={btnClass("secondary", "sm")} href={qs({ page: String(page - 1) })}>
-                  ← Previous
-                </Link>
-              )}
-              {page * PAGE < total && (
-                <Link className={btnClass("secondary", "sm")} href={qs({ page: String(page + 1) })}>
-                  Next →
-                </Link>
-              )}
-            </span>
-          </div>
-        )}
+        {pii && <Pagination path="/reach-out" params={{ team: owner, rule, status, priority: prio, kind }} page={page} size={size} total={total} />}
       </Panel>
       <p className="mt-3 text-[11.5px] text-muted">
         Rules: {PROGRAMS.length} programs, {RULES.length} rules. People who withdrew referral consent never appear here. Items close themselves when the person enrols.

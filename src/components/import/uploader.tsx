@@ -64,6 +64,8 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
   const [done, setDone] = useState<Summary | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const [pg, setPg] = useState(1);
+  const [sz, setSz] = useState(10);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -123,6 +125,7 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
   const generic = adapterId === "generic";
   const needName = generic && !mapping.fullName && !(mapping.firstName && mapping.lastName);
   const shown = (preview ?? done)?.rows.filter((r) => filter === "all" || r.outcome === filter || (filter === "ineligible" && r.eligibility === "not_eligible")) ?? [];
+  const pageNo = Math.min(pg, Math.max(1, Math.ceil(shown.length / sz)));
 
   return (
     <div className="space-y-6">
@@ -330,7 +333,7 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
                 </tr>
               </thead>
               <tbody>
-                {shown.slice(0, 400).map((r) => {
+                {shown.slice((pageNo - 1) * sz, pageNo * sz).map((r) => {
                   const o = OUTCOME[r.outcome];
                   return (
                     <tr key={r.row} className="border-b border-rule align-top">
@@ -370,7 +373,21 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
                 })}
               </tbody>
             </table>
-            {shown.length > 400 && <div className="p-3 text-center text-[12px] text-muted">Showing the first 400 of {fmt(shown.length)} rows.</div>}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-4 py-3 text-[13px] text-muted">
+              <div className="flex items-center gap-2">
+                <span>Show</span>
+                <div className="inline-flex rounded-[8px] border border-rule p-0.5">
+                  {[10, 50, 100].map((n) => (
+                    <button key={n} type="button" onClick={() => { setSz(n); setPg(1); }} className={cx("rounded-[6px] px-2.5 py-0.5", n === sz ? "bg-ink text-white" : "text-ink-2 hover:bg-paper-2")}>{n}</button>
+                  ))}
+                </div>
+              </div>
+              <span className="tabular">{fmt(shown.length ? (pageNo - 1) * sz + 1 : 0)}–{fmt(Math.min(pageNo * sz, shown.length))} of {fmt(shown.length)}</span>
+              <div className="flex gap-1">
+                <button type="button" disabled={pageNo <= 1} onClick={() => setPg(pageNo - 1)} className={btnClass("secondary", "sm")}>Previous</button>
+                <button type="button" disabled={pageNo * sz >= shown.length} onClick={() => setPg(pageNo + 1)} className={btnClass("secondary", "sm")}>Next</button>
+              </div>
+            </div>
           </div>
           {adapterId && program && preview && <div className="border-t border-rule bg-paper/50 px-5 py-2.5 text-[12px] text-muted"><ProgramChip code={program} /> · checked in {(preview.durationMs / 1000).toFixed(1)}s</div>}
         </Panel>

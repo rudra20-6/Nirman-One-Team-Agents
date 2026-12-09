@@ -1,7 +1,7 @@
 /**
  * Turns a question into a QueryPlan. Three planners, same output shape:
  *  - Gemini (API) for cluster-wide questions, when GEMINI_API_KEY is set
- *  - Ollama (local, e.g. Qwen3.5-9B Q4_K_M or Gemma 4 E4B) for anything that mentions a person, and as the offline option
+ *  - Ollama (local, e.g. qwen2.5:3b, or a larger Qwen/Gemma) for anything that mentions a person, and as the offline option
  *  - a rule-based planner that needs no model at all (always available, also the safety net)
  * Personal details never go to an API model: a question that names a person or an ID is planned locally.
  * The planner only chooses from the catalog. It never writes SQL, and it never sees any data.
@@ -45,9 +45,9 @@ async function ollama(question: string): Promise<QueryPlan> {
   const r = await fetch(`${process.env.OLLAMA_URL || "http://localhost:11434"}/api/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(25000),
     body: JSON.stringify({
-      model: process.env.OLLAMA_MODEL || "qwen3.5:9b",
+      model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
       stream: false,
       think: false,
       format: PLAN_JSON_SCHEMA,
@@ -216,7 +216,7 @@ export async function planQuestion(question: string): Promise<Planned> {
     if (p === "ollama" && provider === "none") continue;
     try {
       const plan = p === "gemini" ? await gemini(question) : await ollama(question);
-      return { plan, planner: p === "gemini" ? `Gemini (${process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"})` : `Ollama (${process.env.OLLAMA_MODEL || "qwen3.5:9b"}, local)` };
+      return { plan, planner: p === "gemini" ? `Gemini (${process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"})` : `Ollama (${process.env.OLLAMA_MODEL || "qwen2.5:3b"}, local)` };
     } catch (e) {
       attempts.push(`${p}: ${(e as Error).message.slice(0, 80)}`);
     }

@@ -23,6 +23,9 @@ export default function Join() {
         <p className="eyebrow">Register</p>
         <h1 className="mt-2 max-w-2xl font-display text-[44px] leading-[1.05] font-medium tracking-[-0.02em]">One registration. One ID for every Nirmaan program you join.</h1>
         <p className="mt-4 max-w-xl text-[15px] text-ink-2">If you have studied, trained or applied with us before, we will find your earlier records and you keep the same ID. Choose where you want to start.</p>
+        <Link href="/join/status" className="mt-6 inline-flex h-11 items-center gap-2 rounded-[10px] border border-rule-strong px-5 text-[14px] font-medium hover:border-ink/40">
+          Already registered? See my record
+        </Link>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {PORTALS.map((p) => {
             const c = PROGRAM_BY_CODE[p.code].color;

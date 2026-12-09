@@ -1,3 +1,4 @@
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { rows } from "@/db/client";
@@ -6,7 +7,6 @@ import { maskPhone, districtLabel } from "@/lib/normalize";
 import { PageHeader, Empty, Panel, ProgramChip, N1, fmt, btnClass } from "@/components/ui/kit";
 import { ReviewActions } from "@/components/review/actions";
 
-const PAGE = 15;
 
 interface Rv {
   id: number;
@@ -32,7 +32,7 @@ const FIELDS: [string, string, (v: string | null) => string][] = [
 export default async function Review({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const staff = await requireStaff(["admin", "steward", "manager"]);
   const sp = await searchParams;
-  const page = Math.max(1, Number(sp.page) || 1);
+  const { page, size, offset } = getPaging(sp);
   const pii = canSeePII(staff);
   const [{ n }] = await rows<{ n: number }>(sql`SELECT count(*)::int AS n FROM match_reviews WHERE status = 'open'`);
   const list = await rows<Rv>(sql`
@@ -40,7 +40,7 @@ export default async function Review({ searchParams }: { searchParams: Promise<R
       jsonb_build_object('fullName', c.full_name, 'dob', c.dob::text, 'phone', c.phone, 'guardianName', c.guardian_name, 'district', c.district) AS cand,
       (SELECT array_agg(DISTINCT e.program) FROM enrollments e WHERE e.n1_id = r.candidate_n1) AS cand_programs
     FROM match_reviews r JOIN source_records s ON s.id = r.source_record_id JOIN persons c ON c.n1_id = r.candidate_n1
-    WHERE r.status = 'open' ORDER BY r.score DESC, r.id LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`);
+    WHERE r.status = 'open' ORDER BY r.score DESC, r.id LIMIT ${size} OFFSET ${offset}`);
   const decided = await rows<{ status: string; n: number }>(sql`SELECT status, count(*)::int AS n FROM match_reviews WHERE status <> 'open' GROUP BY 1`);
 
   return (
@@ -99,23 +99,7 @@ export default async function Review({ searchParams }: { searchParams: Promise<R
               </div>
             </Panel>
           ))}
-          <div className="flex justify-between text-[12px] text-muted">
-            <span>
-              {fmt((page - 1) * PAGE + 1)}–{fmt(Math.min(page * PAGE, n))} of {fmt(n)}
-            </span>
-            <span className="flex gap-2">
-              {page > 1 && (
-                <Link className={btnClass("secondary", "sm")} href={`/review?page=${page - 1}`}>
-                  ← Previous
-                </Link>
-              )}
-              {page * PAGE < n && (
-                <Link className={btnClass("secondary", "sm")} href={`/review?page=${page + 1}`}>
-                  Next →
-                </Link>
-              )}
-            </span>
-          </div>
+          <Pagination path="/review" page={page} size={size} total={n} className="rounded-[10px] border" />
         </div>
       )}
     </>

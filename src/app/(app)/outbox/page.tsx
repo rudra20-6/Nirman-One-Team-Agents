@@ -1,3 +1,4 @@
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { rows } from "@/db/client";
@@ -10,11 +11,12 @@ export default async function Outbox({ searchParams }: { searchParams: Promise<R
   await requireStaff(["admin", "manager", "steward"]);
   const sp = await searchParams;
   const n1 = sp.n1 ?? "";
+  const { page, size, offset } = getPaging(sp);
   const list = await rows<{ id: number; n1_id: string; full_name: string; channel: string; to_address: string; subject: string | null; body: string; status: string; provider: string; sent_by: string | null; created_at: string; error: string | null }>(sql`
     SELECT m.id, m.n1_id, p.full_name, m.channel, m.to_address, m.subject, m.body, m.status, m.provider, m.sent_by, m.created_at, m.error
-    FROM messages m JOIN persons p ON p.n1_id = m.n1_id ${n1 ? sql`WHERE m.n1_id = ${n1}` : sql``} ORDER BY m.id DESC LIMIT 100`);
-  const [c] = await rows<{ total: number; sent: number; logged: number; failed: number }>(sql`
-    SELECT count(*)::int AS total, count(*) FILTER (WHERE status='sent')::int AS sent, count(*) FILTER (WHERE status='logged')::int AS logged, count(*) FILTER (WHERE status='failed')::int AS failed FROM messages`);
+    FROM messages m JOIN persons p ON p.n1_id = m.n1_id ${n1 ? sql`WHERE m.n1_id = ${n1}` : sql``} ORDER BY m.id DESC LIMIT ${size} OFFSET ${offset}`);
+  const [c] = await rows<{ total: number; shown: number; sent: number; logged: number; failed: number }>(sql`
+    SELECT count(*)::int AS total, count(*) FILTER (WHERE ${n1 ? sql`n1_id = ${n1}` : sql`true`})::int AS shown, count(*) FILTER (WHERE status='sent')::int AS sent, count(*) FILTER (WHERE status='logged')::int AS logged, count(*) FILTER (WHERE status='failed')::int AS failed FROM messages`);
   const mode = deliveryMode();
   return (
     <>
@@ -69,6 +71,7 @@ export default async function Outbox({ searchParams }: { searchParams: Promise<R
               ))}
             </tbody>
           </Table>
+          <Pagination path="/outbox" params={{ n1 }} page={page} size={size} total={c.shown} />
         </Panel>
       )}
     </>

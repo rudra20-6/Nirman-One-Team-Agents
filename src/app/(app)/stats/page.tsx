@@ -2,8 +2,9 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/session";
 import { PROGRAM_BY_CODE, programName, type ProgramCode } from "@/lib/programs";
 import { headline, programStatus } from "@/lib/stats";
-import { enrolmentsByYear, schoolCohorts, courseOutcomes, dropoutReasons, retention, placementsBySource, byDistrict, womenShare, batchTable, batchSummary } from "@/lib/stats-detail";
+import { enrolmentsByYear, schoolCohorts, courseOutcomes, dropoutReasons, retention, placementsBySource, byDistrict, womenShare, batchTable, batchCount, batchSummary } from "@/lib/stats-detail";
 import { districtLabel } from "@/lib/normalize";
+import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, PanelTitle, Stat, SigCard, TabLinks, fmt, pct, cx, ProgramDot, StatusPill, Table } from "@/components/ui/kit";
 import { StatsView } from "@/components/charts/stats-view";
 
@@ -15,8 +16,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
   const tab = sp.program ?? (staff.role === "manager" && staff.program ? staff.program : "ALL");
   const program = tab === "ALL" ? null : tab;
   const bstatus = sp.batches ?? "running";
+  const { page, size, offset } = getPaging(sp);
 
-  const [h, status, byYear, cohorts, courses, dropouts, ret, sources, districts, women, batches, bsum] = await Promise.all([
+  const [h, status, byYear, cohorts, courses, dropouts, ret, sources, districts, women, batches, bsum, bcount] = await Promise.all([
     headline(),
     programStatus(),
     enrolmentsByYear(program),
@@ -27,8 +29,9 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
     placementsBySource(),
     byDistrict(program),
     womenShare(),
-    program === "SCHOOL" || program === "HIRING" ? Promise.resolve([]) : batchTable(program, bstatus === "all" ? null : bstatus),
+    program === "SCHOOL" || program === "HIRING" ? Promise.resolve([]) : batchTable(program, bstatus === "all" ? null : bstatus, size, offset),
     batchSummary(program),
+    program === "SCHOOL" || program === "HIRING" ? Promise.resolve(0) : batchCount(program, bstatus === "all" ? null : bstatus),
   ]);
 
   const st = (code: string | null, s: string[]) => status.filter((x) => (!code || x.program === code) && s.includes(x.status)).reduce((a, b) => a + b.n, 0);
@@ -161,6 +164,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
               })}
             </tbody>
           </Table>
+          <Pagination path="/stats" params={{ program: tab, batches: bstatus }} page={page} size={size} total={bcount} />
         </Panel>
       )}
     </>
