@@ -1,0 +1,62 @@
+# Nirmaan One on one machine (also what runs on an Azure VM):
+#   docker compose up -d --build            app + PostgreSQL
+#   docker compose run --rm seed            load the demo data (first time only)
+# Then open http://localhost:3000 and sign in with a demo account (password nirmaan123).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nirmaan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nirmaan}
+      POSTGRES_DB: nirmaan_one
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nirmaan -d nirmaan_one"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: runner
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://nirmaan:${POSTGRES_PASSWORD:-nirmaan}@db:5432/nirmaan_one
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  seed:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: tools
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nirmaan:${POSTGRES_PASSWORD:-nirmaan}@db:5432/nirmaan_one
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      DATAGEN_PEOPLE: ${DATAGEN_PEOPLE:-30000}
+    command: sh -c "npm run datagen && npm run seed"
+
+volumes:
+  pgdata:

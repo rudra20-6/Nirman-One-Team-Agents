@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env.local
+data/pglite
+data/legacy
+data/_truth
+data/uploads
+*.tsbuildinfo
+next-env.d.ts
+~$*
+scratch-*.log
+tsconfig.tsbuildinfo
+scripts/tmp
+.next-*

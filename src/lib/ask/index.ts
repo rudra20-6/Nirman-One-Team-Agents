@@ -1,0 +1,130 @@
+/**
+ * Ask Nirmaan. The order matters:
+ *   1. pre-guard (no model): refuse injections, writes, predictions, bulk PII, out-of-scope
+ *   2. plan (model or rules): choose from the catalog, never write SQL
+ *   3. validate + compile deterministically; run read-only
+ *   4. answer in words built from the returned rows only; show the plan and SQL
+ * Every outcome, including refusals, is logged.
+ */
+import { rows, getDb, schema } from "@/db/client";
+import { CATALOG } from "./catalog";
+import { compile, PlanError } from "./compile";
+import { preGuard, R10, R11, R12, type Refusal } from "./guard";
+import { planQuestion } from "./llm";
+import { answerPerson } from "./person";
+import type { QueryPlan } from "./plan";
+import type { Staff } from "../auth";
+
+export interface AskResponse {
+  kind: "answer" | "refused" | "clarify" | "error";
+  text: string;
+  title?: string;
+  rule?: string;
+  table?: { columns: { key: string; label: string; unit?: string }[]; rows: Record<string, string | number | null>[] };
+  facts?: { label: string; value: string }[];
+  options?: { n1Id: string; label: string }[];
+  chart?: { labels: string[]; values: number[]; unit?: string } | null;
+  plan?: QueryPlan;
+  sql?: string;
+  planner?: string;
+  note?: string;
+  sources?: string[];
+  ms: number;
+  suggestions?: string[];
+}
+
+const SUGGEST = [
+  "How many people are in more than one program?",
+  "Dropout rate by Skills course",
+  "How many women completed Women in Tech, by year?",
+  "Placement rate for Impact Hiring by district",
+  "How many people are waiting to be contacted, by rule?",
+  "Tell me about N1-…",
+];
+
+const fmtN = (n: number) => n.toLocaleString("en-IN");
+
+function refusal(r: Refusal, started: number, extra: Partial<AskResponse> = {}): AskResponse {
+  return { kind: "refused", rule: r.rule, title: r.title, text: r.message, ms: Date.now() - started, suggestions: SUGGEST.slice(0, 4), ...extra };
+}
+
+export async function ask(question: string, staff: Staff): Promise<AskResponse> {
+  const t0 = Date.now();
+  const log = async (res: AskResponse, plan?: unknown) => {
+    try {
+      const db = await getDb();
+      await db.insert(schema.askLog).values({ actor: staff.email, question, plan: (plan ?? null) as never, outcome: res.kind === "answer" ? "answered" : res.kind === "refused" ? `refused:${res.rule}` : res.kind, provider: res.planner ?? "guard" });
+    } catch {
+      /* logging must never break an answer */
+    }
+    return res;
+  };
+
+  const g = preGuard(question, staff.role);
+  if (g) return log(refusal(g, t0));
+
+  let planned;
+  try {
+    planned = await planQuestion(question);
+  } catch (e) {
+    return log({ kind: "error", text: `I couldn't read that question (${(e as Error).message}).`, ms: Date.now() - t0 });
+  }
+  const { plan, planner, note } = planned;
+  const base = { plan, planner, note };
+
+  if (plan.intent === "refuse") return log(refusal(R10(plan.reason), t0, base), plan);
+  if (plan.intent === "clarify") return log({ kind: "clarify", text: plan.reason || "Can you say which program, group or time period you mean?", ms: Date.now() - t0, suggestions: SUGGEST.slice(0, 4), ...base }, plan);
+
+  /* ---------------- one person */
+  if (plan.intent === "person") {
+    if (staff.role === "viewer") return log(refusal(R11, t0, base), plan);
+    if (!plan.person?.query) return log(refusal(R10("no person named"), t0, base), plan);
+    const r = await answerPerson(plan.person.query, plan.person.aspect);
+    if (r.kind === "none") return log({ kind: "refused", rule: "R10", title: "No such person", text: `I couldn't find anyone matching “${plan.person.query}”. Try the N1 ID, an old portal ID or the phone number. I won't guess.`, ms: Date.now() - t0, ...base }, plan);
+    if (r.kind === "clarify") return log({ kind: "clarify", text: `More than one person matches “${plan.person.query}”. Which one?`, options: r.options, ms: Date.now() - t0, ...base }, plan);
+    return log({ kind: "answer", text: r.text, facts: r.facts, sources: r.sources, ms: Date.now() - t0, ...base }, plan);
+  }
+
+  /* ---------------- aggregate */
+  try {
+    const c = compile(plan);
+    const data = await rows<Record<string, unknown>>(c.query);
+    const viewer = staff.role === "viewer";
+    let suppressed = 0;
+    const out = data.map((r) => {
+      const small = viewer && plan.groupBy.length > 0 && Number(r.support) < 5;
+      if (small) suppressed++;
+      return Object.fromEntries(c.columns.map((col) => [col.key, small && col.kind === "metric" ? "<5" : (r[col.key] as string | number | null)]));
+    });
+    if (data.length === 0 || (data.length === 1 && plan.groupBy.length === 0 && Number(data[0].support) === 0)) {
+      return log({ kind: "answer", text: `No records match${c.filtersText.length ? ` (${c.filtersText.join("; ")})` : ""}. That is a real zero, not a missing answer.`, sql: c.display, ms: Date.now() - t0, ...base }, plan);
+    }
+    if (viewer && plan.groupBy.length === 0 && Number(data[0].support) < 5) return log(refusal(R12(Number(data[0].support)), t0, { ...base, sql: c.display }), plan);
+
+    const unit = c.columns[c.columns.length - 1].unit;
+    const val = (v: unknown) => (v === null || v === undefined ? "no data" : unit === "%" ? `${v}%` : unit === "₹" ? `₹${fmtN(Number(v))}` : fmtN(Number(v)));
+    const scope = c.filtersText.length ? ` where ${c.filtersText.join(" and ")}` : "";
+    let text: string;
+    let chart: AskResponse["chart"] = null;
+    if (plan.groupBy.length === 0) {
+      text = `${c.metricLabel}${scope}: ${val(out[0].value)}.`;
+    } else {
+      const lead = out.filter((r) => r.value !== "<5").slice(0, 3).map((r) => `${plan.groupBy.map((_, i) => r[`g${i}`] ?? "unknown").join(" / ")} ${val(r.value)}`);
+      text = `${c.metricLabel}${scope}, by ${plan.groupBy.map((g) => CATALOG[plan.source].dims[g].label.toLowerCase()).join(" and ")}: ${lead.join(", ")}${out.length > 3 ? ` and ${out.length - 3} more (see the table)` : ""}.`;
+      if (plan.groupBy.length === 1 && out.every((r) => typeof r.value === "number" || typeof r.value === "string")) {
+        chart = { labels: out.map((r) => String(r.g0 ?? "unknown")), values: out.map((r) => (r.value === "<5" ? 0 : Number(r.value))), unit };
+      }
+    }
+    if (suppressed) text += ` ${suppressed} group${suppressed > 1 ? "s" : ""} with fewer than 5 people are hidden.`;
+    if (c.note) text += ` (${c.note}.)`;
+
+    return log(
+      { kind: "answer", text, table: { columns: c.columns.map(({ key, label, unit }) => ({ key, label, unit })), rows: out }, chart, sql: c.display, ms: Date.now() - t0, ...base },
+      plan,
+    );
+  } catch (e) {
+    if (e instanceof PlanError) return log(refusal(R10(e.message), t0, base), plan);
+    return log({ kind: "error", text: "Something failed while counting. Nothing was guessed. Try rephrasing.", ms: Date.now() - t0, ...base }, plan);
+  }
+}
+

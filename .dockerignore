@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.env
+data/pglite
+data/uploads
+scratch-*.log
+tsconfig.tsbuildinfo
+scripts/tmp
+.next-*

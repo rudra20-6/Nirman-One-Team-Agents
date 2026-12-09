@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+/*
+ * Nirmaan One: the same "editorial" system as the KiNGS app. White canvas, Inter at regular weight, near-black
+ * primary buttons, hairline borders, and colour only from full "signature" cards (coral, cream, mint, peach, dark).
+ * Token names from the earlier skin are kept (paper, panel, rule, brand ...) so every page picks up the new look.
+ * Program colours are validated for colour-blind separation (see src/lib/programs.ts) and are not changed.
+ */
+@theme {
+  --font-sans: var(--font-inter), "InterVariable", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-inter), "InterVariable", -apple-system, sans-serif;
+
+  --color-paper: #ffffff;
+  --color-paper-2: #f1f3f6;
+  --color-raised: #f8fafc;
+  --color-panel: #ffffff;
+  --color-rule: #e4e6ea;
+  --color-rule-strong: #c9ccd2;
+  --color-ink: #181d26;
+  --color-ink-2: #333840;
+  --color-muted: #5b616b;
+  --color-faint: #8a8f98;
+
+  /* "brand" is the near-black ink used for primary buttons and active states */
+  --color-brand: #181d26;
+  --color-brand-2: #2a303b;
+  --color-brand-soft: #eef1f5;
+  --color-saffron: #aa2d00;
+  --color-saffron-soft: #fbeee8;
+
+  --color-good: #006400;
+  --color-good-soft: #e8f5e9;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fdf3dc;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+  --color-info: #254fad;
+  --color-info-soft: #eaf1ff;
+  --color-link: #1b61c9;
+
+  /* signature surfaces: full cards only, never a small accent */
+  --color-sig-coral: #aa2d00;
+  --color-sig-forest: #0a2e0e;
+  --color-sig-cream: #f5e9d4;
+  --color-sig-peach: #fcab79;
+  --color-sig-mint: #a8d8c4;
+  --color-sig-yellow: #f4d35e;
+  --color-sig-mustard: #d9a441;
+  --color-sig-gray: #e0e2e6;
+  --color-sig-dark: #181d26;
+
+  --color-p-school: #c8552b;
+  --color-p-skills: #178a6a;
+  --color-p-wit: #c4880f;
+  --color-p-hiring: #2a6fd0;
+  --color-p-helpline: #9b45b0;
+
+  --radius-card: 10px;
+  --shadow-lift: 0 1px 2px rgba(24, 29, 38, 0.06), 0 12px 32px -12px rgba(24, 29, 38, 0.22);
+  --shadow-cta: 0 1px 2px rgba(24, 29, 38, 0.25), 0 6px 16px -6px rgba(27, 97, 201, 0.35);
+}
+
+@layer base {
+  html {
+    background: #fff;
+    color: var(--color-ink);
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    font-feature-settings: "calt", "kern", "liga";
+    caret-color: #1b61c9;
+  }
+  /* display type is never bold: emphasis comes from size and contrast */
+  h1,
+  h2 {
+    font-weight: 400;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: #dfe9fd;
+    color: #181d26;
+  }
+  :focus-visible {
+    outline: 2px solid #458fff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  input[type="checkbox"] {
+    accent-color: #181d26;
+  }
+  table,
+  .tabular,
+  [class*="font-mono"] {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c9ccd2 transparent;
+  }
+}
+
+.font-display {
+  font-weight: 400 !important;
+  letter-spacing: -0.02em;
+}
+
+/* small gray label above a title (KiNGS "eyebrow") */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-muted);
+}
+
+.n1 {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+/* the band: page content column */
+.band {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1360px;
+  padding-inline: 24px;
+}
+@media (min-width: 1024px) {
+  .band {
+    padding-inline: 40px;
+  }
+}
+
+/* keyboard key */
+.kbd {
+  display: inline-flex;
+  height: 20px;
+  min-width: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--color-rule-strong);
+  background: #fff;
+  padding-inline: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-muted);
+  box-shadow: inset 0 -1px 0 rgba(24, 29, 38, 0.12);
+}
+
+/* live pulse */
+@keyframes n1-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(170, 45, 0, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(170, 45, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(170, 45, 0, 0);
+  }
+}
+.pulse {
+  animation: n1-pulse 1.8s infinite;
+}
+
+@keyframes n1-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.feed-in {
+  animation: n1-in 0.35s ease-out;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.settle {
+  animation: settle 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle,
+  .feed-in,
+  .pulse {
+    animation: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #d6d9de;
+  border-radius: 8px;
+}
+
+/* paper grain kept for dark cards only (very subtle) */
+.grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.ledger {
+  background-image: none;
+}
+
+/* recharts text uses our inks */
+.recharts-cartesian-axis-tick-value {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-family: var(--font-sans);
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}

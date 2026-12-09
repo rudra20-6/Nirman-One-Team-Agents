@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BETTER_AUTH_SECRET: ci-secret-not-for-production
+      BETTER_AUTH_URL: http://localhost:3000
+      DATAGEN_PEOPLE: "6000"
+      DATAGEN_SEED: "2026"
+      LLM_PROVIDER: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      # Identity resolution is the heart of the product. Generate a fresh messy dataset, load it
+      # through the real adapters and matcher, and fail the build if linking quality drops.
+      - name: Generate data, migrate, score matching
+        run: |
+          npm run datagen
+          npm run seed
+          npm run eval:match
+
+      - name: Keep the matching report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matching-eval
+          path: data/reports/matching_eval.json
+          if-no-files-found: ignore
+
+      - name: Production build
+        run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: ghcr.io/${{ github.repository }}:latest,ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Deploy to the Azure VM over SSH: pull the new image and restart. Configure the secrets in the repository
+  # settings: AZURE_VM_HOST, AZURE_VM_USER, AZURE_VM_KEY. Skipped until they exist.
+  deploy:
+    runs-on: ubuntu-latest
+    needs: image
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_KEY }}
+          script: |
+            cd ~/nirmaan-one
+            docker compose pull app || true
+            docker compose up -d --build app

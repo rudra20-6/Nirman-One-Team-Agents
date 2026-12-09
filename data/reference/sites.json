@@ -1,0 +1,1480 @@
+[
+ {
+  "id": "361000000509",
+  "kind": "school",
+  "name": "ZPHS Amberpet",
+  "district": "Hyderabad",
+  "city": "Amberpet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361037001377",
+  "kind": "school",
+  "name": "ZPHS Ghatkesar",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361074002695",
+  "kind": "school",
+  "name": "ZPHS Shamshabad",
+  "district": "Rangareddy",
+  "city": "Shamshabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361111003656",
+  "kind": "school",
+  "name": "ZPHS Tandur",
+  "district": "Vikarabad",
+  "city": "Tandur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361148004237",
+  "kind": "school",
+  "name": "ZPHS Patancheru",
+  "district": "Sangareddy",
+  "city": "Patancheru",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361185005299",
+  "kind": "school",
+  "name": "ZPHS Gajwel",
+  "district": "Siddipet",
+  "city": "Gajwel",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361222006714",
+  "kind": "school",
+  "name": "ZPHS Miryalaguda",
+  "district": "Nalgonda",
+  "city": "Miryalaguda",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361259007821",
+  "kind": "school",
+  "name": "ZPHS Bhongir",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361296008364",
+  "kind": "school",
+  "name": "ZPHS Narsampet",
+  "district": "Warangal",
+  "city": "Narsampet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361333009138",
+  "kind": "school",
+  "name": "ZPHS Kazipet",
+  "district": "Hanamkonda",
+  "city": "Kazipet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361370010159",
+  "kind": "school",
+  "name": "ZPHS Huzurabad",
+  "district": "Karimnagar",
+  "city": "Huzurabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361407011657",
+  "kind": "school",
+  "name": "ZPHS Golconda",
+  "district": "Hyderabad",
+  "city": "Golconda",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361444012449",
+  "kind": "school",
+  "name": "ZPHS Keesara",
+  "district": "Medchal-Malkajgiri",
+  "city": "Keesara",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361481013203",
+  "kind": "school",
+  "name": "ZPHS Ibrahimpatnam",
+  "district": "Rangareddy",
+  "city": "Ibrahimpatnam",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361518014261",
+  "kind": "school",
+  "name": "ZPHS Parigi",
+  "district": "Vikarabad",
+  "city": "Parigi",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361555015397",
+  "kind": "school",
+  "name": "ZPHS Zaheerabad",
+  "district": "Sangareddy",
+  "city": "Zaheerabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361592016466",
+  "kind": "school",
+  "name": "ZPHS Dubbak",
+  "district": "Siddipet",
+  "city": "Dubbak",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361629017928",
+  "kind": "school",
+  "name": "ZPHS Devarakonda",
+  "district": "Nalgonda",
+  "city": "Devarakonda",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361666018608",
+  "kind": "school",
+  "name": "ZPHS Choutuppal",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Choutuppal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361703019101",
+  "kind": "school",
+  "name": "ZPHS Wardhannapet",
+  "district": "Warangal",
+  "city": "Wardhannapet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361740020283",
+  "kind": "school",
+  "name": "ZPHS Hasanparthy",
+  "district": "Hanamkonda",
+  "city": "Hasanparthy",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361777021348",
+  "kind": "school",
+  "name": "ZPHS Jammikunta",
+  "district": "Karimnagar",
+  "city": "Jammikunta",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361814022800",
+  "kind": "school",
+  "name": "ZPHS Musheerabad",
+  "district": "Hyderabad",
+  "city": "Musheerabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361851023958",
+  "kind": "school",
+  "name": "ZPHS Medchal",
+  "district": "Medchal-Malkajgiri",
+  "city": "Medchal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361888024947",
+  "kind": "school",
+  "name": "ZPHS Chevella",
+  "district": "Rangareddy",
+  "city": "Chevella",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361925025788",
+  "kind": "school",
+  "name": "ZPHS Pudur",
+  "district": "Vikarabad",
+  "city": "Pudur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361962026350",
+  "kind": "school",
+  "name": "ZPHS Narayankhed",
+  "district": "Sangareddy",
+  "city": "Narayankhed",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "361999027346",
+  "kind": "school",
+  "name": "ZPHS Husnabad",
+  "district": "Siddipet",
+  "city": "Husnabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362036028472",
+  "kind": "school",
+  "name": "ZPHS Nakrekal",
+  "district": "Nalgonda",
+  "city": "Nakrekal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362073029357",
+  "kind": "school",
+  "name": "ZPHS Alair",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Alair",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362110030697",
+  "kind": "school",
+  "name": "ZPHS Parkal",
+  "district": "Warangal",
+  "city": "Parkal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362147031858",
+  "kind": "school",
+  "name": "ZPHS Elkathurthy",
+  "district": "Hanamkonda",
+  "city": "Elkathurthy",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362184032371",
+  "kind": "school",
+  "name": "ZPHS Choppadandi",
+  "district": "Karimnagar",
+  "city": "Choppadandi",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362221033926",
+  "kind": "school",
+  "name": "ZPHS Bahadurpura",
+  "district": "Hyderabad",
+  "city": "Bahadurpura",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362258034172",
+  "kind": "school",
+  "name": "ZPHS Shamirpet",
+  "district": "Medchal-Malkajgiri",
+  "city": "Shamirpet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362295035136",
+  "kind": "school",
+  "name": "ZPHS Maheshwaram",
+  "district": "Rangareddy",
+  "city": "Maheshwaram",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362332036401",
+  "kind": "school",
+  "name": "ZPHS Dharur",
+  "district": "Vikarabad",
+  "city": "Dharur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362369037796",
+  "kind": "school",
+  "name": "ZPHS Sadasivpet",
+  "district": "Sangareddy",
+  "city": "Sadasivpet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362406038767",
+  "kind": "school",
+  "name": "ZPHS Cheriyal",
+  "district": "Siddipet",
+  "city": "Cheriyal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362443039455",
+  "kind": "school",
+  "name": "ZPHS Chityal",
+  "district": "Nalgonda",
+  "city": "Chityal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362480040970",
+  "kind": "school",
+  "name": "ZPHS Ramannapet",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Ramannapet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362517041708",
+  "kind": "school",
+  "name": "ZPHS Raiparthy",
+  "district": "Warangal",
+  "city": "Raiparthy",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362554042666",
+  "kind": "school",
+  "name": "ZPHS Kazipet (Girls)",
+  "district": "Hanamkonda",
+  "city": "Kazipet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362591043428",
+  "kind": "school",
+  "name": "ZPHS Manakondur",
+  "district": "Karimnagar",
+  "city": "Manakondur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362628044128",
+  "kind": "school",
+  "name": "ZPHS Khairatabad",
+  "district": "Hyderabad",
+  "city": "Khairatabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362665045993",
+  "kind": "school",
+  "name": "ZPHS Dundigal",
+  "district": "Medchal-Malkajgiri",
+  "city": "Dundigal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362702046264",
+  "kind": "school",
+  "name": "ZPHS Kandukur",
+  "district": "Rangareddy",
+  "city": "Kandukur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362739047969",
+  "kind": "school",
+  "name": "ZPHS Tandur (Girls)",
+  "district": "Vikarabad",
+  "city": "Tandur",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362776048847",
+  "kind": "school",
+  "name": "ZPHS Jinnaram",
+  "district": "Sangareddy",
+  "city": "Jinnaram",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362813049346",
+  "kind": "school",
+  "name": "ZPHS Gajwel (Girls)",
+  "district": "Siddipet",
+  "city": "Gajwel",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362850050543",
+  "kind": "school",
+  "name": "ZPHS Miryalaguda (Girls)",
+  "district": "Nalgonda",
+  "city": "Miryalaguda",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362887051259",
+  "kind": "school",
+  "name": "ZPHS Bhongir (Girls)",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362924052978",
+  "kind": "school",
+  "name": "ZPHS Narsampet (Girls)",
+  "district": "Warangal",
+  "city": "Narsampet",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362961053640",
+  "kind": "school",
+  "name": "ZPHS Hasanparthy (Girls)",
+  "district": "Hanamkonda",
+  "city": "Hasanparthy",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "362998054882",
+  "kind": "school",
+  "name": "ZPHS Huzurabad (Girls)",
+  "district": "Karimnagar",
+  "city": "Huzurabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "363035055790",
+  "kind": "school",
+  "name": "ZPHS Saidabad",
+  "district": "Hyderabad",
+  "city": "Saidabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "363072056639",
+  "kind": "school",
+  "name": "ZPHS Uppal",
+  "district": "Medchal-Malkajgiri",
+  "city": "Uppal",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "363109057515",
+  "kind": "school",
+  "name": "ZPHS Moinabad",
+  "district": "Rangareddy",
+  "city": "Moinabad",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "363146058551",
+  "kind": "school",
+  "name": "ZPHS Parigi (Girls)",
+  "district": "Vikarabad",
+  "city": "Parigi",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "363183059810",
+  "kind": "school",
+  "name": "ZPHS Patancheru (Girls)",
+  "district": "Sangareddy",
+  "city": "Patancheru",
+  "program": "SCHOOL"
+ },
+ {
+  "id": "CEN-KKP",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Kukatpally",
+  "district": "Medchal-Malkajgiri",
+  "city": "Kukatpally",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-DSN",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Dilsukhnagar",
+  "district": "Rangareddy",
+  "city": "Dilsukhnagar",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-AMP",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Ameerpet",
+  "district": "Hyderabad",
+  "city": "Ameerpet",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-UPL",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Uppal",
+  "district": "Medchal-Malkajgiri",
+  "city": "Uppal",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-MHD",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Mehdipatnam",
+  "district": "Hyderabad",
+  "city": "Mehdipatnam",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-SEC",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Secunderabad",
+  "district": "Hyderabad",
+  "city": "Secunderabad",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-PTC",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Patancheru",
+  "district": "Sangareddy",
+  "city": "Patancheru",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-SDP",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Siddipet",
+  "district": "Siddipet",
+  "city": "Siddipet",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-NLG",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Nalgonda",
+  "district": "Nalgonda",
+  "city": "Nalgonda",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-BNG",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Bhongir",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-WGL",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Warangal",
+  "district": "Warangal",
+  "city": "Warangal",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-HNK",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Hanamkonda",
+  "district": "Hanamkonda",
+  "city": "Hanamkonda",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-KRM",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Karimnagar",
+  "district": "Karimnagar",
+  "city": "Karimnagar",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-KMM",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Khammam",
+  "district": "Khammam",
+  "city": "Khammam",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-MBN",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Mahabubnagar",
+  "district": "Mahabubnagar",
+  "city": "Mahabubnagar",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-NZB",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Nizamabad",
+  "district": "Nizamabad",
+  "city": "Nizamabad",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-VSP",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Gajuwaka",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-VJA",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Vijayawada",
+  "district": "NTR",
+  "city": "Vijayawada",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-GNT",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Guntur",
+  "district": "Guntur",
+  "city": "Guntur",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-BLR",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, KR Puram",
+  "district": "Bengaluru Urban",
+  "city": "KR Puram",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-CHN",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Tambaram",
+  "district": "Chennai",
+  "city": "Tambaram",
+  "program": "SKILLS"
+ },
+ {
+  "id": "CEN-PUN",
+  "kind": "centre",
+  "name": "Nirmaan Skill Centre, Hadapsar",
+  "district": "Pune",
+  "city": "Hadapsar",
+  "program": "SKILLS"
+ },
+ {
+  "id": "WIT-HYD",
+  "kind": "centre",
+  "name": "Women in Tech Hub, Hyderabad",
+  "district": "Hyderabad",
+  "city": "Hyderabad",
+  "program": "WIT"
+ },
+ {
+  "id": "WIT-VSP",
+  "kind": "centre",
+  "name": "Women in Tech Hub, Visakhapatnam",
+  "district": "Visakhapatnam",
+  "city": "Visakhapatnam",
+  "program": "WIT"
+ },
+ {
+  "id": "WIT-BLR",
+  "kind": "centre",
+  "name": "Women in Tech Hub, Bengaluru",
+  "district": "Bengaluru Urban",
+  "city": "Bengaluru",
+  "program": "WIT"
+ },
+ {
+  "id": "EMP-0001",
+  "kind": "employer",
+  "name": "Sahyadri Infotech",
+  "district": "NTR",
+  "city": "Vijayawada"
+ },
+ {
+  "id": "EMP-0002",
+  "kind": "employer",
+  "name": "Deccan Logistics Pvt Ltd",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0003",
+  "kind": "employer",
+  "name": "Lumbini Logistics Pvt Ltd",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0004",
+  "kind": "employer",
+  "name": "Sahyadri Tech Solutions",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0005",
+  "kind": "employer",
+  "name": "Deccan E-commerce Ops",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0006",
+  "kind": "employer",
+  "name": "Krishna Electricals",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0007",
+  "kind": "employer",
+  "name": "Lumbini Pharma Distributors",
+  "district": "Hyderabad",
+  "city": "Amberpet"
+ },
+ {
+  "id": "EMP-0008",
+  "kind": "employer",
+  "name": "Kakatiya BPO Services Pvt Ltd",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0009",
+  "kind": "employer",
+  "name": "Lumbini Finserv Pvt Ltd",
+  "district": "Guntur",
+  "city": "Tenali"
+ },
+ {
+  "id": "EMP-0010",
+  "kind": "employer",
+  "name": "Nizam E-commerce Ops",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar"
+ },
+ {
+  "id": "EMP-0011",
+  "kind": "employer",
+  "name": "Golconda Infotech",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0012",
+  "kind": "employer",
+  "name": "Coromandel E-commerce Ops Pvt Ltd",
+  "district": "Vikarabad",
+  "city": "Tandur"
+ },
+ {
+  "id": "EMP-0013",
+  "kind": "employer",
+  "name": "Charminar Electricals",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0014",
+  "kind": "employer",
+  "name": "Krishna Tech Solutions Pvt Ltd",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0015",
+  "kind": "employer",
+  "name": "Bhagyanagar BPO Services",
+  "district": "Chennai",
+  "city": "Tambaram"
+ },
+ {
+  "id": "EMP-0016",
+  "kind": "employer",
+  "name": "Bhagyanagar Logistics",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0017",
+  "kind": "employer",
+  "name": "Deccan Retail",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0018",
+  "kind": "employer",
+  "name": "Banjara E-commerce Ops Pvt Ltd",
+  "district": "Rangareddy",
+  "city": "Shamshabad"
+ },
+ {
+  "id": "EMP-0019",
+  "kind": "employer",
+  "name": "Godavari Tech Solutions",
+  "district": "Vikarabad",
+  "city": "Tandur"
+ },
+ {
+  "id": "EMP-0020",
+  "kind": "employer",
+  "name": "Golconda BPO Services",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar"
+ },
+ {
+  "id": "EMP-0021",
+  "kind": "employer",
+  "name": "Hussain Facility Mgmt",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0022",
+  "kind": "employer",
+  "name": "Vindhya Pharma Distributors",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0023",
+  "kind": "employer",
+  "name": "Coromandel Infotech Pvt Ltd",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0024",
+  "kind": "employer",
+  "name": "Kakatiya Healthcare Pvt Ltd",
+  "district": "Nalgonda",
+  "city": "Miryalaguda"
+ },
+ {
+  "id": "EMP-0025",
+  "kind": "employer",
+  "name": "Godavari Logistics Pvt Ltd",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0026",
+  "kind": "employer",
+  "name": "Vindhya Tech Solutions Pvt Ltd",
+  "district": "Nizamabad",
+  "city": "Bodhan"
+ },
+ {
+  "id": "EMP-0027",
+  "kind": "employer",
+  "name": "Lumbini E-commerce Ops",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0028",
+  "kind": "employer",
+  "name": "Kakatiya Finserv",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0029",
+  "kind": "employer",
+  "name": "Godavari E-commerce Ops Pvt Ltd",
+  "district": "NTR",
+  "city": "Vijayawada"
+ },
+ {
+  "id": "EMP-0030",
+  "kind": "employer",
+  "name": "Bhagyanagar Retail Pvt Ltd",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar"
+ },
+ {
+  "id": "EMP-0031",
+  "kind": "employer",
+  "name": "Deccan Electricals Pvt Ltd",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0032",
+  "kind": "employer",
+  "name": "Charminar Facility Mgmt",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0033",
+  "kind": "employer",
+  "name": "Sahyadri Finserv",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0034",
+  "kind": "employer",
+  "name": "Kakatiya Retail",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0035",
+  "kind": "employer",
+  "name": "Banjara Electricals",
+  "district": "NTR",
+  "city": "Vijayawada"
+ },
+ {
+  "id": "EMP-0036",
+  "kind": "employer",
+  "name": "Tungabhadra Retail",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0037",
+  "kind": "employer",
+  "name": "Nizam Retail",
+  "district": "Nizamabad",
+  "city": "Bodhan"
+ },
+ {
+  "id": "EMP-0038",
+  "kind": "employer",
+  "name": "Nizam Finserv",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ },
+ {
+  "id": "EMP-0039",
+  "kind": "employer",
+  "name": "Lumbini BPO Services",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0040",
+  "kind": "employer",
+  "name": "Banjara Pharma Distributors",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0041",
+  "kind": "employer",
+  "name": "Krishna Facility Mgmt",
+  "district": "Chennai",
+  "city": "Tambaram"
+ },
+ {
+  "id": "EMP-0042",
+  "kind": "employer",
+  "name": "Bhagyanagar Infotech",
+  "district": "Rangareddy",
+  "city": "Shamshabad"
+ },
+ {
+  "id": "EMP-0043",
+  "kind": "employer",
+  "name": "Golconda Logistics",
+  "district": "Guntur",
+  "city": "Tenali"
+ },
+ {
+  "id": "EMP-0044",
+  "kind": "employer",
+  "name": "Tungabhadra Logistics",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0045",
+  "kind": "employer",
+  "name": "Coromandel Finserv",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ },
+ {
+  "id": "EMP-0046",
+  "kind": "employer",
+  "name": "Kakatiya E-commerce Ops",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0047",
+  "kind": "employer",
+  "name": "Nizam Pharma Distributors",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0048",
+  "kind": "employer",
+  "name": "Charminar Healthcare Pvt Ltd",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0049",
+  "kind": "employer",
+  "name": "Charminar Pharma Distributors",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0050",
+  "kind": "employer",
+  "name": "Sahyadri Logistics Pvt Ltd",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0051",
+  "kind": "employer",
+  "name": "Kakatiya E-commerce Ops Pvt Ltd",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0052",
+  "kind": "employer",
+  "name": "Bhagyanagar Healthcare Pvt Ltd",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0053",
+  "kind": "employer",
+  "name": "Bhagyanagar BPO Services Pvt Ltd",
+  "district": "Mahabubnagar",
+  "city": "Jadcherla"
+ },
+ {
+  "id": "EMP-0054",
+  "kind": "employer",
+  "name": "Nizam Tech Solutions Pvt Ltd",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ },
+ {
+  "id": "EMP-0055",
+  "kind": "employer",
+  "name": "Coromandel Hospitality Pvt Ltd",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0056",
+  "kind": "employer",
+  "name": "Coromandel Logistics Pvt Ltd",
+  "district": "Mahabubnagar",
+  "city": "Jadcherla"
+ },
+ {
+  "id": "EMP-0057",
+  "kind": "employer",
+  "name": "Lumbini Infotech",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0058",
+  "kind": "employer",
+  "name": "Tungabhadra Infotech",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar"
+ },
+ {
+  "id": "EMP-0059",
+  "kind": "employer",
+  "name": "Banjara Infotech Pvt Ltd",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0060",
+  "kind": "employer",
+  "name": "Krishna Retail",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0061",
+  "kind": "employer",
+  "name": "Golconda Electricals",
+  "district": "Chennai",
+  "city": "Tambaram"
+ },
+ {
+  "id": "EMP-0062",
+  "kind": "employer",
+  "name": "Deccan Pharma Distributors",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0063",
+  "kind": "employer",
+  "name": "Kakatiya Facility Mgmt Pvt Ltd",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0064",
+  "kind": "employer",
+  "name": "Kakatiya Electricals Pvt Ltd",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ },
+ {
+  "id": "EMP-0065",
+  "kind": "employer",
+  "name": "Banjara E-commerce Ops",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0066",
+  "kind": "employer",
+  "name": "Hussain Pharma Distributors",
+  "district": "Vikarabad",
+  "city": "Tandur"
+ },
+ {
+  "id": "EMP-0067",
+  "kind": "employer",
+  "name": "Nizam BPO Services",
+  "district": "Mahabubnagar",
+  "city": "Jadcherla"
+ },
+ {
+  "id": "EMP-0068",
+  "kind": "employer",
+  "name": "Bhagyanagar Facility Mgmt",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0069",
+  "kind": "employer",
+  "name": "Sahyadri Healthcare",
+  "district": "Rangareddy",
+  "city": "Shamshabad"
+ },
+ {
+  "id": "EMP-0070",
+  "kind": "employer",
+  "name": "Kakatiya Tech Solutions",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0071",
+  "kind": "employer",
+  "name": "Golconda Facility Mgmt Pvt Ltd",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0072",
+  "kind": "employer",
+  "name": "Charminar E-commerce Ops",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0073",
+  "kind": "employer",
+  "name": "Vindhya Infotech Pvt Ltd",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0074",
+  "kind": "employer",
+  "name": "Hussain Electricals",
+  "district": "NTR",
+  "city": "Vijayawada"
+ },
+ {
+  "id": "EMP-0075",
+  "kind": "employer",
+  "name": "Kakatiya Hospitality",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0076",
+  "kind": "employer",
+  "name": "Sahyadri Facility Mgmt Pvt Ltd",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0077",
+  "kind": "employer",
+  "name": "Lumbini Facility Mgmt",
+  "district": "Mahabubnagar",
+  "city": "Jadcherla"
+ },
+ {
+  "id": "EMP-0078",
+  "kind": "employer",
+  "name": "Charminar BPO Services",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0079",
+  "kind": "employer",
+  "name": "Vindhya Logistics",
+  "district": "Hyderabad",
+  "city": "Amberpet"
+ },
+ {
+  "id": "EMP-0080",
+  "kind": "employer",
+  "name": "Tungabhadra Finserv",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0081",
+  "kind": "employer",
+  "name": "Hussain E-commerce Ops Pvt Ltd",
+  "district": "Nalgonda",
+  "city": "Miryalaguda"
+ },
+ {
+  "id": "EMP-0082",
+  "kind": "employer",
+  "name": "Golconda Pharma Distributors",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0083",
+  "kind": "employer",
+  "name": "Golconda Retail",
+  "district": "Nalgonda",
+  "city": "Miryalaguda"
+ },
+ {
+  "id": "EMP-0084",
+  "kind": "employer",
+  "name": "Golconda Tech Solutions Pvt Ltd",
+  "district": "Guntur",
+  "city": "Tenali"
+ },
+ {
+  "id": "EMP-0085",
+  "kind": "employer",
+  "name": "Nizam Facility Mgmt",
+  "district": "Hanamkonda",
+  "city": "Kazipet"
+ },
+ {
+  "id": "EMP-0086",
+  "kind": "employer",
+  "name": "Krishna Hospitality",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0087",
+  "kind": "employer",
+  "name": "Sahyadri E-commerce Ops",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0088",
+  "kind": "employer",
+  "name": "Godavari Finserv Pvt Ltd",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ },
+ {
+  "id": "EMP-0089",
+  "kind": "employer",
+  "name": "Hussain BPO Services",
+  "district": "Medchal-Malkajgiri",
+  "city": "Ghatkesar"
+ },
+ {
+  "id": "EMP-0090",
+  "kind": "employer",
+  "name": "Lumbini Retail Pvt Ltd",
+  "district": "Vikarabad",
+  "city": "Tandur"
+ },
+ {
+  "id": "EMP-0091",
+  "kind": "employer",
+  "name": "Tungabhadra Facility Mgmt",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0092",
+  "kind": "employer",
+  "name": "Coromandel Healthcare",
+  "district": "Guntur",
+  "city": "Tenali"
+ },
+ {
+  "id": "EMP-0093",
+  "kind": "employer",
+  "name": "Kakatiya Electricals",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0094",
+  "kind": "employer",
+  "name": "Hussain Hospitality",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0095",
+  "kind": "employer",
+  "name": "Vindhya BPO Services",
+  "district": "Yadadri Bhuvanagiri",
+  "city": "Bhongir"
+ },
+ {
+  "id": "EMP-0096",
+  "kind": "employer",
+  "name": "Deccan Tech Solutions",
+  "district": "Nalgonda",
+  "city": "Miryalaguda"
+ },
+ {
+  "id": "EMP-0097",
+  "kind": "employer",
+  "name": "Vindhya Healthcare",
+  "district": "Khammam",
+  "city": "Madhira"
+ },
+ {
+  "id": "EMP-0098",
+  "kind": "employer",
+  "name": "Golconda Facility Mgmt",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0099",
+  "kind": "employer",
+  "name": "Tungabhadra Facility Mgmt Pvt Ltd",
+  "district": "Chennai",
+  "city": "Tambaram"
+ },
+ {
+  "id": "EMP-0100",
+  "kind": "employer",
+  "name": "Nizam Infotech",
+  "district": "Siddipet",
+  "city": "Gajwel"
+ },
+ {
+  "id": "EMP-0101",
+  "kind": "employer",
+  "name": "Hussain Infotech Pvt Ltd",
+  "district": "Bengaluru Urban",
+  "city": "Yelahanka"
+ },
+ {
+  "id": "EMP-0102",
+  "kind": "employer",
+  "name": "Nizam Facility Mgmt Pvt Ltd",
+  "district": "Chennai",
+  "city": "Tambaram"
+ },
+ {
+  "id": "EMP-0103",
+  "kind": "employer",
+  "name": "Godavari E-commerce Ops",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0104",
+  "kind": "employer",
+  "name": "Godavari Hospitality",
+  "district": "Nalgonda",
+  "city": "Miryalaguda"
+ },
+ {
+  "id": "EMP-0105",
+  "kind": "employer",
+  "name": "Deccan Facility Mgmt",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0106",
+  "kind": "employer",
+  "name": "Charminar Logistics Pvt Ltd",
+  "district": "Warangal",
+  "city": "Narsampet"
+ },
+ {
+  "id": "EMP-0107",
+  "kind": "employer",
+  "name": "Godavari Logistics",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0108",
+  "kind": "employer",
+  "name": "Godavari Facility Mgmt",
+  "district": "Mahabubnagar",
+  "city": "Jadcherla"
+ },
+ {
+  "id": "EMP-0109",
+  "kind": "employer",
+  "name": "Sahyadri Infotech Pvt Ltd",
+  "district": "Sangareddy",
+  "city": "Patancheru"
+ },
+ {
+  "id": "EMP-0110",
+  "kind": "employer",
+  "name": "Coromandel BPO Services",
+  "district": "Siddipet",
+  "city": "Gajwel"
+ },
+ {
+  "id": "EMP-0111",
+  "kind": "employer",
+  "name": "Golconda Logistics Pvt Ltd",
+  "district": "Visakhapatnam",
+  "city": "Gajuwaka"
+ },
+ {
+  "id": "EMP-0112",
+  "kind": "employer",
+  "name": "Bhagyanagar Electricals Pvt Ltd",
+  "district": "Nizamabad",
+  "city": "Bodhan"
+ },
+ {
+  "id": "EMP-0113",
+  "kind": "employer",
+  "name": "Coromandel Electricals",
+  "district": "Pune",
+  "city": "Hadapsar"
+ },
+ {
+  "id": "EMP-0114",
+  "kind": "employer",
+  "name": "Bhagyanagar Hospitality",
+  "district": "Karimnagar",
+  "city": "Huzurabad"
+ }
+]
