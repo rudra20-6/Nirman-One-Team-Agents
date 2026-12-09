@@ -70,6 +70,14 @@ async function main() {
   fs.mkdirSync("data/reports", { recursive: true });
   fs.writeFileSync("data/reports/matching_eval.json", JSON.stringify({ at: new Date().toISOString(), records: scored.length, people, n1Ids: byN1.size, precision, recall, f1, review: { total: reviews.length, samePerson: revSame, differentPeople: revDiff } }, null, 1));
   await closeDb();
+
+  // The quality gate: CI runs this script, so a drop below these floors fails the build.
+  const minP = Number(process.env.EVAL_MIN_PRECISION ?? 0.98);
+  const minR = Number(process.env.EVAL_MIN_RECALL ?? 0.9);
+  if (precision < minP || recall < minR) {
+    console.error(`\nMatching quality is below the floor (precision >= ${(minP * 100).toFixed(1)}%, recall >= ${(minR * 100).toFixed(1)}%).`);
+    process.exit(1);
+  }
 }
 main().catch((e) => {
   console.error(e);
