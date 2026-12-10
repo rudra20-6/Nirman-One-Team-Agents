@@ -12,7 +12,7 @@ Nirmaan runs four programs: School Adoption, Skill Centres, Women in Tech and Im
 those records, gives each person one **N1 ID** (`N1-7K3F-9Q2M`), and builds the tools around it: onboarding, porting old data, reach-out lists,
 eligibility checks, statistics, and plain-English questions about the data.
 
-Slides: [docs/Nirmaan_One.pptx](docs/Nirmaan_One.pptx) (27 slides, speaker notes included).
+Slides: [docs/Nirmaan_One.pptx](docs/Nirmaan_One.pptx) (29 slides, speaker notes included).
 
 ## Contents
 

@@ -26,7 +26,7 @@ on a review card, or toggle consent on Nandini's status page.
 
 **Do:** sign in as Anitha Rao (admin). You land on **Overview**.
 **Say:** "This is the registry after we joined everything: 26,631 people from 33,254 records. 6,623 records turned out to be someone we already had."
-**See:** headline 26,631 people, 33,254 records, 6,623 repeats. Cards: 13,772 to reach out, 485 for a steward, 4,796 in two or more programs.
+**See:** greeting only at the top; the numbers are in the cards. Cards: 13,772 to reach out, 485 for a steward, 4,796 in two or more programs.
 
 **Do:** scroll to the cream card **"One person, before Nirmaan One"** and click **Open profile**.
 **Say:** "The system picked the most scattered person in the data. Nandini, five records in three portals, the one we followed on the slides."

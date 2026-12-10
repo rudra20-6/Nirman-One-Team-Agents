@@ -54,10 +54,10 @@ export default async function Overview() {
           {fmtDate(new Date().toISOString().slice(0, 10))} · {staff.name}
         </div>
         <h1 className="max-w-[20ch] text-[3rem] leading-[1.08] tracking-[-0.02em] text-ink">
-          {greet()}. {fmt(h.people)} people, <span className="text-saffron">one ID each.</span>
+          {greet()}, {staff.name.split(" ")[0]}.
         </h1>
         <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
-          {fmt(h.records)} records from {h.portals} separate portals are now one registry. {fmt(dupes)} of them were the same person turning up again in another program or under a new ID.
+          Today there are <span className="font-medium text-ink">{fmt(mine)} people to reach out to</span> and <span className="font-medium text-ink">{fmt(h.review)} possible matches</span> waiting for a steward to check.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/reach-out" className={cx(btnClass("primary"), "h-12 px-6 text-[15px]")}>
