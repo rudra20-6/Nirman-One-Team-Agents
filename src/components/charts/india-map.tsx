@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import india from "@svg-maps/india";
-import { PROGRAM_BY_CODE, type ProgramCode } from "@/lib/programs";
+import { PROGRAMS, PROGRAM_BY_CODE, type ProgramCode } from "@/lib/programs";
 import { cx } from "@/components/ui/kit";
 
 export interface GeoRow {
@@ -11,12 +11,14 @@ export interface GeoRow {
   n: number;
 }
 
-const PROGS: ProgramCode[] = ["SCHOOL", "SKILLS", "WIT", "HIRING"];
+const DEFAULT_PROGS = PROGRAMS.filter((p) => p.code !== "HELPLINE").map((p) => ({ code: p.code, shortName: p.shortName, color: p.color }));
 const nf = (n: number) => n.toLocaleString("en-IN");
 
 /** Where programs reach, by state. Pick one or several programs; the colour is the number of people (one hue, light to dark). */
-export function IndiaMap({ data }: { data: GeoRow[] }) {
-  const [sel, setSel] = useState<ProgramCode[]>(PROGS);
+export function IndiaMap({ data, programs = DEFAULT_PROGS }: { data: GeoRow[]; programs?: { code: string; shortName: string; color: string }[] }) {
+  const progCodes = useMemo(() => programs.map((p) => p.code), [programs]);
+  const progMap = useMemo(() => Object.fromEntries(programs.map((p) => [p.code, p])), [programs]);
+  const [sel, setSel] = useState<string[]>(progCodes);
   const [hover, setHover] = useState<string | null>(null);
   const refs = useRef<Record<string, SVGPathElement | null>>({});
   const [centres, setCentres] = useState<Record<string, [number, number]>>({});
@@ -32,7 +34,7 @@ export function IndiaMap({ data }: { data: GeoRow[] }) {
   }, [data]);
   const total = (st: string) => sel.reduce((a, p) => a + (by.get(st)?.[p] ?? 0), 0);
   const max = Math.max(1, ...india.locations.map((l) => total(l.id)));
-  const base = sel.length === 1 ? PROGRAM_BY_CODE[sel[0]].color : "#181d26";
+  const base = sel.length === 1 ? (progMap[sel[0]]?.color ?? PROGRAM_BY_CODE[sel[0] as ProgramCode]?.color ?? "#181d26") : "#181d26";
   const ranked = india.locations.map((l) => ({ id: l.id, name: l.name, n: total(l.id) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
   const grand = ranked.reduce((a, b) => a + b.n, 0);
   const active = hover ?? ranked[0]?.id ?? null;
@@ -50,19 +52,19 @@ export function IndiaMap({ data }: { data: GeoRow[] }) {
     setCentres(c);
   }, [by]);
 
-  const toggle = (p: ProgramCode) => setSel((s) => (s.includes(p) ? (s.length === 1 ? s : s.filter((x) => x !== p)) : [...s, p]));
+  const toggle = (p: string) => setSel((s) => (s.includes(p) ? (s.length === 1 ? s : s.filter((x) => x !== p)) : [...s, p]));
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-[13px] font-medium text-muted">Show</span>
-        {PROGS.map((p) => (
-          <button key={p} onClick={() => toggle(p)} aria-pressed={sel.includes(p)} className={cx("flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] transition-colors", sel.includes(p) ? "border-ink bg-ink text-white" : "border-rule-strong bg-white text-ink-2 hover:border-ink/40")}>
-            <span className="h-2 w-2 rounded-[2px]" style={{ background: PROGRAM_BY_CODE[p].color }} />
-            {PROGRAM_BY_CODE[p].shortName}
+        {programs.map((p) => (
+          <button key={p.code} onClick={() => toggle(p.code)} aria-pressed={sel.includes(p.code)} className={cx("flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] transition-colors", sel.includes(p.code) ? "border-ink bg-ink text-white" : "border-rule-strong bg-white text-ink-2 hover:border-ink/40")}>
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: p.color }} />
+            {p.shortName}
           </button>
         ))}
-        <button onClick={() => setSel(PROGS)} className="ml-1 text-[13px] text-muted hover:text-ink">
+        <button onClick={() => setSel(progCodes)} className="ml-1 text-[13px] text-muted hover:text-ink">
           All
         </button>
       </div>
@@ -112,13 +114,13 @@ export function IndiaMap({ data }: { data: GeoRow[] }) {
           <div className="rounded-[12px] bg-sig-cream p-4">
             <div className="text-[12.5px] text-ink/65">{activeLoc?.name ?? "—"}</div>
             <div className="mt-1 font-display text-[2.25rem] leading-none tabular">{nf(total(active ?? ""))}</div>
-            <div className="text-[12.5px] text-ink/65">people in {sel.length === 4 ? "any program" : sel.map((p) => PROGRAM_BY_CODE[p].shortName).join(" + ")}</div>
+            <div className="text-[12.5px] text-ink/65">people in {sel.length === progCodes.length ? "any program" : sel.map((p) => progMap[p]?.shortName ?? p).join(" + ")}</div>
             <ul className="mt-3 space-y-1">
-              {PROGS.filter((p) => (by.get(active ?? "")?.[p] ?? 0) > 0).map((p) => (
-                <li key={p} className={cx("flex items-center gap-2 text-[13px]", !sel.includes(p) && "opacity-40")}>
-                  <span className="h-2 w-2 rounded-[2px]" style={{ background: PROGRAM_BY_CODE[p].color }} />
-                  <span className="flex-1">{PROGRAM_BY_CODE[p].shortName}</span>
-                  <span className="font-mono tabular">{nf(by.get(active ?? "")?.[p] ?? 0)}</span>
+              {programs.filter((p) => (by.get(active ?? "")?.[p.code] ?? 0) > 0).map((p) => (
+                <li key={p.code} className={cx("flex items-center gap-2 text-[13px]", !sel.includes(p.code) && "opacity-40")}>
+                  <span className="h-2 w-2 rounded-[2px]" style={{ background: p.color }} />
+                  <span className="flex-1">{p.shortName}</span>
+                  <span className="font-mono tabular">{nf(by.get(active ?? "")?.[p.code] ?? 0)}</span>
                 </li>
               ))}
             </ul>

@@ -30,6 +30,13 @@ function normValue(d: Dim, field: string, raw: string): string | number {
     return n;
   }
   if (field === "district") return normDistrict(v) ?? v.toLowerCase();
+  if (field === "program") {
+    const code = v.toUpperCase();
+    if (!/^[A-Z0-9_]{2,24}$/.test(code)) {
+      throw new PlanError(`“${v}” is not a valid program code`);
+    }
+    return code;
+  }
   if (d.values) {
     const hit = d.values.find((x) => x.toLowerCase() === v.toLowerCase() || x.toLowerCase().replace(/_/g, " ") === v.toLowerCase());
     if (!hit) throw new PlanError(`“${v}” is not a valid ${field}. Options: ${d.values.join(", ")}`);

@@ -86,16 +86,16 @@ export function Chip({ children, tone = "neutral", className, icon }: { children
   );
 }
 
-export function ProgramDot({ code, size = 8 }: { code: string; size?: number }) {
+export function ProgramDot({ code, size = 8, color }: { code: string; size?: number; color?: string }) {
   const p = PROGRAM_BY_CODE[code as ProgramCode];
-  return <span className="inline-block shrink-0 rounded-[2px]" style={{ width: size, height: size, background: p?.color ?? "#999" }} />;
+  return <span className="inline-block shrink-0 rounded-[2px]" style={{ width: size, height: size, background: color ?? p?.color ?? "#999" }} />;
 }
 
-export function ProgramChip({ code, label }: { code: string; label?: string }) {
+export function ProgramChip({ code, label, color }: { code: string; label?: string; color?: string }) {
   const p = PROGRAM_BY_CODE[code as ProgramCode];
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-white px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-ink-2">
-      <ProgramDot code={code} />
+      <ProgramDot code={code} color={color} />
       {label ?? p?.shortName ?? code}
     </span>
   );

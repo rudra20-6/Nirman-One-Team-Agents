@@ -12,6 +12,7 @@ import { computeOutreach } from "./outreach";
 import { announce } from "./live";
 import { parseN1Id } from "./n1id";
 import { programName, type ProgramCode } from "./programs";
+import { getPrograms } from "./programs-db";
 import { eligibilityFor, programRules, type PersonRow } from "./person";
 
 export const SIGNUP_PROGRAMS = ["SCHOOL", "SKILLS", "HIRING"] as const;
@@ -93,9 +94,10 @@ export async function registerBeneficiary(input: SignupInput): Promise<SignupRes
     guardianPhone: person.guardian_phone,
     consentGuardian: person.consent_guardian,
   } as unknown as PersonRow;
-  const eligibleFor = (["SCHOOL", "SKILLS", "WIT", "HIRING"] as ProgramCode[])
-    .filter((c) => !enr.some((e) => e.program === c))
-    .map((c) => ({ program: c, verdict: eligibilityFor(p, enr, rules[c] ?? {}).verdict }))
+  const allPrograms = await getPrograms();
+  const eligibleFor = allPrograms
+    .filter((prog) => !enr.some((e) => e.program === prog.code))
+    .map((prog) => ({ program: prog.code, verdict: eligibilityFor(p, enr, rules[prog.code] ?? prog.eligibility ?? {}).verdict }))
     .filter((x) => x.verdict === "eligible");
 
   await computeOutreach([n1Id]);

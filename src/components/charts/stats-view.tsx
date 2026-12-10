@@ -13,6 +13,7 @@ const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
 export interface StatsData {
   program: string | null;
+  programs?: { code: string; shortName: string; color: string }[];
   byYear: { year: number; program: string; n: number }[];
   cohorts: { year: number; passed: number; course: number; hiring: number; placed: number }[];
   courses: { program: string; course: string; total: number; active: number; completed: number; dropped: number; certified: number; placed: number }[];
@@ -51,7 +52,8 @@ interface Def {
 
 export function StatsView({ d }: { d: StatsData }) {
   const key = `n1.stats.${d.program ?? "ALL"}`;
-  const progs = PROGRAMS.filter((p) => p.code !== "HELPLINE" && (!d.program || p.code === d.program));
+  const allProgs = d.programs ?? PROGRAMS.filter((p) => p.code !== "HELPLINE");
+  const progs = allProgs.filter((p) => !d.program || p.code === d.program);
   const years = [...new Set(d.byYear.map((r) => r.year))].filter((y) => y >= 2018).sort();
   const yearRows = years.map((y) => ({ year: String(y), ...Object.fromEntries(progs.map((p) => [p.code, d.byYear.find((r) => r.year === y && r.program === p.code)?.n ?? 0])) }));
   const series: Series[] = progs.map((p) => ({ key: p.code, label: p.shortName, color: p.color }));
@@ -152,8 +154,8 @@ export function StatsView({ d }: { d: StatsData }) {
         programs: [],
         wide: true,
         node: (
-          <ChartCard title="Where programs reach" note="People by state. Choose one or more programs." table={{ head: ["State", "Program", "People"], rows: d.geo.map((g) => [g.state.toUpperCase(), PROGRAM_BY_CODE[g.program as ProgramCode]?.shortName ?? g.program, g.n]) }}>
-            <IndiaMap data={d.geo} />
+          <ChartCard title="Where programs reach" note="People by state. Choose one or more programs." table={{ head: ["State", "Program", "People"], rows: d.geo.map((g) => [g.state.toUpperCase(), allProgs.find((p) => p.code === g.program)?.shortName ?? PROGRAM_BY_CODE[g.program as ProgramCode]?.shortName ?? g.program, g.n]) }}>
+            <IndiaMap data={d.geo} programs={allProgs} />
           </ChartCard>
         ),
       },
@@ -217,6 +219,7 @@ export function StatsView({ d }: { d: StatsData }) {
       {builder && (
         <Builder
           program={d.program}
+          programs={allProgs}
           onAdd={(c) => {
             setCustoms((x) => [...x, c]);
             setBuilder(false);
@@ -263,7 +266,7 @@ const DIMS = Object.entries(CATALOG.enrolments.dims);
 
 const sel = "h-9 rounded-md border border-rule-strong bg-white px-2 text-[13px] outline-none focus:border-[#458fff]";
 
-function Builder({ program, onAdd }: { program: string | null; onAdd: (c: Custom) => void }) {
+function Builder({ program, programs, onAdd }: { program: string | null; programs: { code: string; shortName: string; color: string }[]; onAdd: (c: Custom) => void }) {
   const [metric, setMetric] = useState("people");
   const [groupBy, setGroupBy] = useState("year_started");
   const [prog, setProg] = useState(program ?? "");
@@ -299,9 +302,9 @@ function Builder({ program, onAdd }: { program: string | null; onAdd: (c: Custom
           <span className="mb-1 block text-ink/70">Program</span>
           <select className={sel} value={prog} onChange={(e) => setProg(e.target.value)}>
             <option value="">All programs</option>
-            {["SCHOOL", "SKILLS", "WIT", "HIRING"].map((p) => (
-              <option key={p} value={p}>
-                {PROGRAM_BY_CODE[p as ProgramCode].shortName}
+            {programs.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.shortName}
               </option>
             ))}
           </select>

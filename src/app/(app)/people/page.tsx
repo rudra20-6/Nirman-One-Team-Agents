@@ -2,7 +2,8 @@ import Link from "next/link";
 import { sql, type SQL } from "drizzle-orm";
 import { rows } from "@/db/client";
 import { requireStaff, canSeePII } from "@/lib/session";
-import { PROGRAMS, EDUCATION_LABEL } from "@/lib/programs";
+import { EDUCATION_LABEL } from "@/lib/programs";
+import { getPrograms } from "@/lib/programs-db";
 import { ageOn, districtLabel, maskPhone } from "@/lib/normalize";
 import { search } from "@/lib/search";
 import { Pagination, getPaging } from "@/components/ui/pagination";
@@ -62,6 +63,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
       LIMIT ${size} OFFSET ${offset}`);
   }
 
+  const dbPrograms = await getPrograms(true);
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const merged = { q, program, status, multi: multi ? "1" : "", district: sp.district, page: String(page), ...over };
@@ -82,7 +84,7 @@ export default async function People({ searchParams }: { searchParams: Promise<R
         <input name="q" defaultValue={q} placeholder="SAP-…, SHK-…, NSK/…, IH-…, N1-…, 98480…, name" className="h-9 w-[340px] rounded-[7px] border border-rule-strong bg-panel px-3 text-[13px] outline-none focus:border-brand" />
         <select name="program" defaultValue={program} className="h-9 rounded-[7px] border border-rule-strong bg-panel px-2 text-[13px]">
           <option value="">All programs</option>
-          {PROGRAMS.map((p) => (
+          {dbPrograms.map((p) => (
             <option key={p.code} value={p.code}>
               {p.shortName}
             </option>

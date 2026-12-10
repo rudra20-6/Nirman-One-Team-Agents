@@ -6,7 +6,8 @@ import { requireStaff, canSeePII, canEdit } from "@/lib/session";
 import { getPerson } from "@/lib/person";
 import { parseN1Id } from "@/lib/n1id";
 import { ageOn, districtLabel, maskPhone } from "@/lib/normalize";
-import { PROGRAM_BY_CODE, EDUCATION_LABEL, programName, type ProgramCode } from "@/lib/programs";
+import { EDUCATION_LABEL, programName } from "@/lib/programs";
+import { getProgramMap } from "@/lib/programs-db";
 import { RULE_BY_ID } from "@/lib/outreach";
 import { Panel, PanelTitle, KV, Chip, ProgramChip, ProgramDot, StatusPill, Table, fmtDate, Empty, btnClass, cx } from "@/components/ui/kit";
 import { Composer } from "@/components/messaging/composer";
@@ -24,7 +25,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   if (!canSeePII(staff)) redirect("/people");
   const id = parseN1Id(decodeURIComponent(raw)) ?? decodeURIComponent(raw);
   if (id !== raw) redirect(`/people/${id}`);
-  const b = await getPerson(id);
+  const [b, progMap] = await Promise.all([getPerson(id), getProgramMap(true)]);
   if (!b) notFound();
   if (b.redirectedFrom) redirect(`/people/${b.person.n1Id}`);
   const p = b.person;
@@ -48,7 +49,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <div className="mt-4 flex flex-wrap gap-1">
             {portals.map((c) => (
               <span key={c} className="flex items-center gap-1 rounded-[4px] bg-white/10 px-1.5 py-0.5 text-[11px]">
-                <ProgramDot code={c} size={7} /> {programName(c)}
+                <ProgramDot code={c} size={7} color={progMap[c]?.color} /> {progMap[c]?.shortName ?? programName(c)}
               </span>
             ))}
           </div>
@@ -122,7 +123,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   return (
                     <li key={e.id} className="relative pb-3 pl-5">
                       {showYear && <div className="-ml-5 mb-2 pt-1 pl-5 font-display text-[15px] text-ink-2">{yr}</div>}
-                      <span className="absolute top-[3px] -left-[6px] h-[10px] w-[10px] rounded-full border-2 border-panel" style={{ background: e.program ? PROGRAM_BY_CODE[e.program as ProgramCode]?.color : "#a8a294", top: showYear ? 34 : 4 }} />
+                      <span className="absolute top-[3px] -left-[6px] h-[10px] w-[10px] rounded-full border-2 border-panel" style={{ background: e.program ? progMap[e.program]?.color : "#a8a294", top: showYear ? 34 : 4 }} />
                       <div className="flex items-baseline gap-3">
                         <span className="w-[64px] shrink-0 font-mono text-[11px] text-muted">{fmtDate(e.occurred_on).replace(` ${yr}`, "")}</span>
                         <span className="text-[13px] text-ink">{e.title}</span>
@@ -242,10 +243,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <Panel>
             <PanelTitle note="Checked against each program's current rules">Eligibility</PanelTitle>
             <div className="space-y-2">
-              {(Object.entries(b.eligibility) as [ProgramCode, (typeof b.eligibility)[ProgramCode]][]).map(([code, r]) => (
+              {Object.entries(b.eligibility).map(([code, r]) => (
                 <details key={code} className="group rounded-[8px] border border-rule">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2">
-                    <ProgramChip code={code} />
+                    <ProgramChip code={code} label={progMap[code]?.shortName} color={progMap[code]?.color} />
                     <Chip tone={VERDICT_TONE[r.verdict]}>{VERDICT_LABEL[r.verdict]}</Chip>
                   </summary>
                   <ul className="space-y-1 border-t border-rule px-3 py-2">

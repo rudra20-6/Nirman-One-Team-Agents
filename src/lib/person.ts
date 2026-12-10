@@ -2,7 +2,8 @@
 import { sql } from "drizzle-orm";
 import { rows, getDb, schema } from "@/db/client";
 import { checkEligibility, type EligibilityRules, type EligibilityResult } from "./eligibility";
-import { PROGRAMS, type ProgramCode } from "./programs";
+import { PROGRAMS } from "./programs";
+import { getPrograms } from "./programs-db";
 
 export type PersonRow = typeof schema.persons.$inferSelect;
 
@@ -116,9 +117,10 @@ export async function getPerson(n1Id: string) {
       WHERE status = 'open' AND (candidate_n1 = ${id} OR provisional_n1 = ${id})`),
     programRules(),
   ]);
+  const allPrograms = await getPrograms();
   const eligibility = Object.fromEntries(
-    (["SCHOOL", "SKILLS", "WIT", "HIRING"] as ProgramCode[]).map((code) => [code, eligibilityFor(p, enrollments, rules[code] ?? {})]),
-  ) as Record<ProgramCode, EligibilityResult>;
+    allPrograms.map((prog) => [prog.code, eligibilityFor(p, enrollments, rules[prog.code] ?? prog.eligibility ?? {})]),
+  ) as Record<string, EligibilityResult>;
   return { person: p, redirectedFrom, enrollments, events, sources, outreach, messages, mergedIds: mergedIds.map((m) => m.n1_id), reviews, eligibility };
 }
 

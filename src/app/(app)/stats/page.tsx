@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/session";
-import { PROGRAM_BY_CODE, programName, type ProgramCode } from "@/lib/programs";
+import { programName } from "@/lib/programs";
+import { getPrograms } from "@/lib/programs-db";
 import { headline, programStatus } from "@/lib/stats";
 import { enrolmentsByYear, schoolCohorts, courseOutcomes, dropoutReasons, retention, placementsBySource, byDistrict, womenShare, batchTable, batchCount, batchSummary, geoCounts } from "@/lib/stats-detail";
 import { districtLabel } from "@/lib/normalize";
@@ -8,10 +9,11 @@ import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, PanelTitle, Stat, SigCard, TabLinks, fmt, pct, cx, ProgramDot, StatusPill, Table } from "@/components/ui/kit";
 import { StatsView } from "@/components/charts/stats-view";
 
-const TABS = ["ALL", "SCHOOL", "SKILLS", "WIT", "HIRING"];
-
 export default async function Stats({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const staff = await requireStaff();
+  const dbPrograms = await getPrograms();
+  const progMap = Object.fromEntries(dbPrograms.map((p) => [p.code, p]));
+  const TABS = ["ALL", ...dbPrograms.map((p) => p.code)];
   const sp = await searchParams;
   const tab = sp.program ?? (staff.role === "manager" && staff.program ? staff.program : "ALL");
   const program = tab === "ALL" ? null : tab;
@@ -74,7 +76,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
     <>
       <PageHeader
         eyebrow="Stats"
-        title={program ? PROGRAM_BY_CODE[program as ProgramCode].name : "All programs"}
+        title={program ? (progMap[program]?.name ?? program) : "All programs"}
         lede="Every figure counts people once, using the N1 ID. Each chart has a table view. Ask Nirmaan answers follow-up questions in plain English."
       />
       <TabLinks
@@ -84,8 +86,8 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
           href: `/stats?program=${t}`,
           label: (
             <>
-              {t !== "ALL" && <ProgramDot code={t} />}
-              {t === "ALL" ? "All programs" : programName(t)}
+              {t !== "ALL" && <ProgramDot code={t} color={progMap[t]?.color} />}
+              {t === "ALL" ? "All programs" : (progMap[t]?.shortName ?? programName(t))}
             </>
           ),
         }))}
@@ -100,7 +102,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<Re
       </div>
 
 
-      <StatsView d={{ program, byYear, cohorts, courses, dropouts, retention: ret, sources, districts, status, geo }} />
+      <StatsView d={{ program, programs: dbPrograms.map((p) => ({ code: p.code, shortName: p.shortName, color: p.color })), byYear, cohorts, courses, dropouts, retention: ret, sources, districts, status, geo }} />
 
       {(program === null || program === "SKILLS" || program === "WIT") && (
         <Panel className="mt-6" pad={false}>

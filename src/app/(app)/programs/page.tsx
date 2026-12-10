@@ -1,42 +1,40 @@
+import { asc } from "drizzle-orm";
+import { getDb, schema } from "@/db/client";
 import { requireStaff } from "@/lib/session";
 import { PROGRAMS } from "@/lib/programs";
 import { programRules } from "@/lib/person";
-import { PageHeader, Panel, ProgramChip } from "@/components/ui/kit";
-import { RulesEditor } from "@/components/programs/rules-editor";
+import type { EligibilityRules } from "@/lib/eligibility";
+import { ProgramsView } from "@/components/programs/programs-list";
+import type { ProgramItem } from "@/components/programs/add-program-button";
+
+export const dynamic = "force-dynamic";
 
 export default async function Programs() {
   const staff = await requireStaff();
-  const rules = await programRules();
-  const progs = PROGRAMS.filter((p) => p.code !== "HELPLINE");
-  const all = progs.map((p) => p.code);
+  const db = await getDb();
+  const [dbPrograms, rules] = await Promise.all([
+    db.select().from(schema.programs).orderBy(asc(schema.programs.stage), asc(schema.programs.name)),
+    programRules(),
+  ]);
+  const progs: ProgramItem[] = (dbPrograms.length > 0 ? dbPrograms : PROGRAMS)
+    .filter((p) => p.code !== "HELPLINE")
+    .map((p) => ({
+      code: p.code,
+      name: p.name,
+      shortName: p.shortName,
+      description: p.description,
+      portalName: p.portalName,
+      portalIdExample: p.portalIdExample,
+      stage: p.stage,
+      color: p.color,
+      eligibility: (p.eligibility ?? {}) as EligibilityRules,
+    }));
+
   return (
-    <>
-      <PageHeader
-        eyebrow="Programs & eligibility"
-        title="Who each program is for"
-        lede="Each program has its own rules. They are applied to sign-ups, bulk uploads and the reach-out lists, and each person's profile shows which rules they pass or fail and why. Missing information shows as “needs info”, never as a rejection."
-      />
-      <div className="space-y-6">
-        {progs.map((p) => (
-          <Panel key={p.code}>
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <ProgramChip code={p.code} />
-                  <h2 className="font-display text-[20px]">{p.name}</h2>
-                </div>
-                <p className="mt-1 max-w-2xl text-[12.5px] text-muted">{p.description}</p>
-              </div>
-              <div className="text-right text-[11.5px] text-muted">
-                Own portal: <span className="text-ink-2">{p.portalName}</span>
-                <br />
-                Old ID looks like <span className="font-mono text-ink-2">{p.portalIdExample}</span>
-              </div>
-            </div>
-            <RulesEditor code={p.code} initial={rules[p.code]} canEdit={staff.role === "admin"} allPrograms={all} />
-          </Panel>
-        ))}
-      </div>
-    </>
+    <ProgramsView
+      initialPrograms={progs}
+      initialRules={rules}
+      canEdit={staff.role === "admin"}
+    />
   );
 }

@@ -3,16 +3,18 @@ import { sql, type SQL } from "drizzle-orm";
 import { rows } from "@/db/client";
 import { requireStaff, canSeePII, canEdit } from "@/lib/session";
 import { RULES } from "@/lib/outreach";
-import { PROGRAMS, programName } from "@/lib/programs";
+import { programName } from "@/lib/programs";
+import { getPrograms } from "@/lib/programs-db";
 import { deliveryMode } from "@/lib/messaging";
 import { Pagination, getPaging } from "@/components/ui/pagination";
 import { PageHeader, Panel, ProgramDot, TabLinks, fmt, pct, cx, Empty, btnClass } from "@/components/ui/kit";
 import { OutreachTable, type OutreachItem } from "@/components/outreach/outreach-table";
 import { RecomputeButton } from "@/components/outreach/recompute-button";
 
-const OWNERS = ["SCHOOL", "SKILLS", "WIT", "HIRING"];
-
 export default async function ReachOut({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const dbPrograms = await getPrograms();
+  const OWNERS = dbPrograms.map((p) => p.code);
+  const progMap = Object.fromEntries(dbPrograms.map((p) => [p.code, p]));
   const staff = await requireStaff();
   const sp = await searchParams;
   const owner = sp.team ?? (staff.role === "manager" && staff.program ? staff.program : "ALL");
@@ -59,7 +61,7 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         eyebrow="Reach out"
-        title={owner === "ALL" ? "Who to contact, across programs" : `Who the ${programName(owner)} team should contact`}
+        title={owner === "ALL" ? "Who to contact, across programs" : `Who the ${progMap[owner]?.shortName ?? programName(owner)} team should contact`}
         lede="Built from everyone's full journey. “Next step” moves people to the next program; “Support” catches people who need help. Each row says why, and suggests a batch with free seats near them."
         actions={canEdit(staff) && <RecomputeButton />}
       />
@@ -71,8 +73,8 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
           href: `/reach-out?team=${o}`,
           label: (
             <>
-              {o !== "ALL" && <ProgramDot code={o} />}
-              {o === "ALL" ? "All teams" : `${programName(o)} team`}
+              {o !== "ALL" && <ProgramDot code={o} color={progMap[o]?.color} />}
+              {o === "ALL" ? "All teams" : `${progMap[o]?.shortName ?? programName(o)} team`}
               {staff.program === o && <span className="text-[12px] text-muted">(you)</span>}
             </>
           ),
@@ -159,7 +161,7 @@ export default async function ReachOut({ searchParams }: { searchParams: Promise
         {pii && <Pagination path="/reach-out" params={{ team: owner, rule, status, priority: prio, kind }} page={page} size={size} total={total} />}
       </Panel>
       <p className="mt-3 text-[11.5px] text-muted">
-        Rules: {PROGRAMS.length} programs, {RULES.length} rules. People who withdrew referral consent never appear here. Items close themselves when the person enrols.
+        Rules: {dbPrograms.length} programs, {RULES.length} rules. People who withdrew referral consent never appear here. Items close themselves when the person enrols.
       </p>
     </>
   );

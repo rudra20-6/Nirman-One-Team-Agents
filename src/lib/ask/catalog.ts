@@ -28,7 +28,7 @@ export const CATALOG: Record<Source, { from: string; dims: Record<string, Dim>; 
   enrolments: {
     from: `FROM enrollments e JOIN persons p ON p.n1_id = e.n1_id AND p.status = 'active' LEFT JOIN sites s ON s.id = e.site_id`,
     dims: {
-      program: { label: "Program", expr: "e.program", match: "exact", values: ["SCHOOL", "SKILLS", "WIT", "HIRING"] },
+      program: { label: "Program", expr: "e.program", match: "exact" },
       status: { label: "Status", expr: "e.status", match: "exact", values: ["applied", "active", "completed", "dropped", "placed", "left_job"] },
       course: { label: "Course", expr: "e.course", match: "like" },
       centre: { label: "Centre / site", expr: "s.name", match: "like" },

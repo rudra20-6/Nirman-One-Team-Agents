@@ -3,7 +3,8 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { requireStaff, canSeePII } from "@/lib/session";
 import { headline, lifecycleFlows, mostScattered, programStatus, recordsPerPortal, outreachByRule } from "@/lib/stats";
 import { recentActivity } from "@/lib/live";
-import { PROGRAMS, PROGRAM_BY_CODE, ENROLLMENT_STATUS_LABEL, type ProgramCode } from "@/lib/programs";
+import { ENROLLMENT_STATUS_LABEL } from "@/lib/programs";
+import { getPrograms } from "@/lib/programs-db";
 import { RULE_BY_ID } from "@/lib/outreach-rules";
 import { maskPhone } from "@/lib/normalize";
 import { Panel, PanelTitle, SigCard, fmt, pct, N1, ProgramChip, fmtDate, btnClass, cx } from "@/components/ui/kit";
@@ -27,7 +28,7 @@ const greet = () => {
 
 export default async function Overview() {
   const staff = await requireStaff();
-  const [h, flows, status, perPortal, story, activity, rules] = await Promise.all([
+  const [h, flows, status, perPortal, story, activity, rules, allPrograms] = await Promise.all([
     headline(),
     lifecycleFlows(),
     programStatus(),
@@ -35,7 +36,10 @@ export default async function Overview() {
     canSeePII(staff) ? mostScattered() : null,
     recentActivity(16),
     outreachByRule(),
+    getPrograms(true),
   ]);
+  const progMap = Object.fromEntries(allPrograms.map((p) => [p.code, p]));
+  const activePrograms = allPrograms.filter((p) => p.code !== "HELPLINE");
   const dupes = h.records - h.people;
   const own = staff.role === "manager" && staff.program ? RULE_BY_ID && rules.filter((r) => RULE_BY_ID[r.rule_id]?.owner === staff.program) : rules;
   const mine = own.reduce((a, b) => a + b.n, 0);
@@ -71,7 +75,7 @@ export default async function Overview() {
 
       <SigCard tone="coral" className="mb-6 grid gap-10 p-10 lg:grid-cols-[1.2fr_1fr] lg:p-12">
         <div className="flex flex-col">
-          <div className="text-[13px] font-medium text-white/75">Next up · {staff.role === "manager" && staff.program ? `${PROGRAM_BY_CODE[staff.program as ProgramCode]?.shortName} team` : "all teams"}</div>
+          <div className="text-[13px] font-medium text-white/75">Next up · {staff.role === "manager" && staff.program ? `${progMap[staff.program]?.shortName ?? staff.program} team` : "all teams"}</div>
           <div className="mt-6 text-[2.25rem] leading-[1.15] tracking-[-0.015em]">
             {fmt(mine)} people are waiting for someone to reach out.
           </div>
@@ -135,12 +139,12 @@ export default async function Overview() {
               </tr>
             </thead>
             <tbody>
-              {PROGRAMS.filter((p) => perPortal.some((x) => x.portal === p.code)).map((p) => {
+              {allPrograms.filter((p) => perPortal.some((x) => x.portal === p.code)).map((p) => {
                 const r = perPortal.find((x) => x.portal === p.code)!;
                 return (
                   <tr key={p.code} className="border-t border-rule">
                     <td className="py-2.5">
-                      <ProgramChip code={p.code} label={p.name.split(" (")[0]} />
+                      <ProgramChip code={p.code} label={p.name.split(" (")[0]} color={p.color} />
                     </td>
                     <td className="py-2.5 text-right tabular">{fmt(r.records)}</td>
                     <td className="py-2.5 text-right tabular">{fmt(r.people)}</td>
@@ -201,25 +205,30 @@ export default async function Overview() {
           ))}
         </div>
         <div className="space-y-4">
-          {(["SCHOOL", "SKILLS", "WIT", "HIRING"] as ProgramCode[]).map((code) => {
+          {activePrograms.map((prog) => {
+            const code = prog.code;
             const parts = STATUS_ORDER.map((s) => ({ s, n: status.find((x) => x.program === code && x.status === s)?.n ?? 0 })).filter((x) => x.n > 0);
             const total = parts.reduce((a, b) => a + b.n, 0);
             return (
               <div key={code} className="grid grid-cols-[150px_1fr_80px] items-center gap-4">
                 <Link href={`/stats?program=${code}`}>
-                  <ProgramChip code={code} label={PROGRAM_BY_CODE[code].shortName} />
+                  <ProgramChip code={code} label={progMap[code]?.shortName ?? code} color={progMap[code]?.color} />
                 </Link>
                 <div className="flex h-[22px] w-full gap-[2px]">
-                  {parts.map((p, i) => (
-                    <div
-                      key={p.s}
-                      title={`${ENROLLMENT_STATUS_LABEL[p.s]}: ${fmt(p.n)} (${pct(p.n / total)})`}
-                      className="flex items-center overflow-hidden"
-                      style={{ width: `${(p.n / total) * 100}%`, background: STATUS_FILL[p.s], borderRadius: `${i === 0 ? 4 : 0}px ${i === parts.length - 1 ? 4 : 0}px ${i === parts.length - 1 ? 4 : 0}px ${i === 0 ? 4 : 0}px` }}
-                    >
-                      {p.n / total > 0.09 && <span className="px-1.5 font-mono text-[11px] text-white/95">{pct(p.n / total)}</span>}
-                    </div>
-                  ))}
+                  {total === 0 ? (
+                    <div className="flex h-full w-full items-center rounded-[4px] bg-paper px-2 text-[11px] text-muted">No enrolments yet</div>
+                  ) : (
+                    parts.map((p, i) => (
+                      <div
+                        key={p.s}
+                        title={`${ENROLLMENT_STATUS_LABEL[p.s]}: ${fmt(p.n)} (${pct(p.n / total)})`}
+                        className="flex items-center overflow-hidden"
+                        style={{ width: `${(p.n / total) * 100}%`, background: STATUS_FILL[p.s], borderRadius: `${i === 0 ? 4 : 0}px ${i === parts.length - 1 ? 4 : 0}px ${i === parts.length - 1 ? 4 : 0}px ${i === 0 ? 4 : 0}px` }}
+                      >
+                        {p.n / total > 0.09 && <span className="px-1.5 font-mono text-[11px] text-white/95">{pct(p.n / total)}</span>}
+                      </div>
+                    ))
+                  )}
                 </div>
                 <div className="text-right font-mono text-[13px] text-ink-2 tabular">{fmt(total)}</div>
               </div>
