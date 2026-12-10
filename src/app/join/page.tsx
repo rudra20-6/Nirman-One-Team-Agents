@@ -13,7 +13,9 @@ export default function Join() {
     <main className="min-h-screen">
       <header className="border-b border-rule bg-panel">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
-          <span className="font-display text-[19px] text-brand">The Nirmaan Organization</span>
+          <Link href="/" className="flex items-center">
+            <img src="/nirmaan-logo.png" alt="Nirmaan.org" className="h-9 w-auto object-contain" />
+          </Link>
           <Link href="/login" className="text-[12px] text-muted hover:text-ink">
             Staff sign-in
           </Link>

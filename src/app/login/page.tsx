@@ -37,13 +37,8 @@ export default function LoginPage() {
     <main className="min-h-screen">
       <header className="border-b border-rule">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 lg:px-10">
-          <div className="flex items-center gap-2.5">
-            <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-              <rect width="32" height="32" rx="9" fill="#181d26" />
-              <path d="M10.5 23V9l11 14V9" stroke="#f5e9d4" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              <circle cx="23.5" cy="8.8" r="2.3" fill="#fcab79" />
-            </svg>
-            <span className="text-[19px] tracking-[-0.01em]">Nirmaan One</span>
+          <div className="flex items-center">
+            <img src="/nirmaan-logo.png" alt="Nirmaan.org" className="h-10 w-auto object-contain" />
           </div>
           <a href="/join" className="text-[14px] text-muted hover:text-ink">
             Beneficiary? Register here
