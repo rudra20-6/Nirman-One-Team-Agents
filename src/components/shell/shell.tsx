@@ -35,16 +35,11 @@ export function Shell({ staff, counts, children }: { staff: ShellStaff; counts: 
   );
 }
 
-/** The wordmark: an ink N on a cream key with a peach dot, name set in regular weight. */
+/** The wordmark: Nirmaan.org logo. */
 function Wordmark() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Nirmaan One home">
-      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#181d26" />
-        <path d="M10.5 23V9l11 14V9" stroke="#f5e9d4" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="23.5" cy="8.8" r="2.3" fill="#fcab79" />
-      </svg>
-      <span className="text-[19px] tracking-[-0.01em] text-ink">Nirmaan One</span>
+    <Link href="/" className="flex shrink-0 items-center" aria-label="Nirmaan One home">
+      <img src="/nirmaan-logo.png" alt="Nirmaan.org" className="h-9 w-auto object-contain" />
     </Link>
   );
 }
