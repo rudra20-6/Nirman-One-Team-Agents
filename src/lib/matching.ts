@@ -172,6 +172,13 @@ function sscLevel(a: IdentityFields, b: IdentityFields): Level | null {
 
 /* ------------------------------------------------------------------ scoring */
 
+/** Same number of name parts, no initials, but the folded names are not identical: "Sravani Nalla" vs "Sravya Nalla". */
+function closeButDifferent(a: string, b: string): boolean {
+  const A = parseName(a);
+  const B = parseName(b);
+  return A.tokens.length >= 2 && A.tokens.length === B.tokens.length && A.initials.length === 0 && B.initials.length === 0 && A.key !== B.key;
+}
+
 export function score(record: IdentityFields, cand: Candidate): MatchResult {
   const levels: Level[] = [
     nameLevel(record.fullName, cand.fullName),
@@ -198,6 +205,10 @@ export function score(record: IdentityFields, cand: Candidate): MatchResult {
   if ((L.name === "partial" || L.name === "different") && !strongId)
     blockers.push("Given names differ (possible sibling or twin)");
   if (L.name === "initial_conflict" && !strongId) blockers.push("Surname initials differ");
+  // Twins often get near-identical names (Sravani / Sravya) and share birth date, guardian and household. A fuzzy name match plus
+  // those two alone is not enough: unless a personal phone number agrees, a person decides.
+  if ((L.name === "subset" || L.name === "partial") && L.dob === "exact" && L.guardian === "full_match" && L.phone !== "own_exact" && closeButDifferent(record.fullName, cand.fullName))
+    blockers.push("Given names are close but not the same, with the same birth date and guardian (possible twins)");
   if (L.ssc === "different") blockers.push("SSC hall-tickets differ");
 
   return { n1Id: cand.n1Id, score: p, weight, levels, autoLinkAllowed: blockers.length === 0, blockers };

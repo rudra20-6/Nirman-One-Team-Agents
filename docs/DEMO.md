@@ -1,227 +1,174 @@
-# Nirmaan One: live demo script
+# Nirmaan One: live demo run sheet (localhost)
 
-Runs about 17 minutes. A shorter 8-minute cut is at the end. Every number below was checked against the current data.
-Slides are in `Nirmaan_One.pptx` (18 slides, speaker notes included).
+This is the order to do things in the running app at http://localhost:3000, with what to click, what to type, what to say, and what should
+appear. About 15 minutes. The slides (`docs/Nirmaan_One.pptx`) are the background; slide cues are in brackets where you switch.
 
-**The thread through everything is one person: Nandini Vadla.** Her old school ID is `SAP-49346-010733`, born 27 Oct 2003.
-Her N1 ID right now is `N1-E1TM-R9Y3`, but N1 IDs are regenerated if the database is re-seeded, so **always find her by the old
-school ID**, which never changes.
+The thread is one person, **Nandini Vadla**. Always find her by her old school ID `SAP-49346-010733` (her N1 ID changes if the database is reseeded).
 
----
+Each step has **Do** (what you click or type), **Say** (the annotation, in your own words) and **See** (what should be on screen).
 
-## 1. Before you go on stage
+## Setup, 10 minutes before
 
-### Ten minutes before
-
-| Do this | Why |
+| Do | Why |
 |---|---|
-| `npm run dev` in the project folder, wait for "Ready", open http://localhost:3000 | The app |
-| In `.env` set `LLM_PROVIDER=gemini` and check `GEMINI_API_KEY` is filled | Group answers are much better with Gemini than with the 3B local model. The server picks up `.env` changes by itself |
-| Run `ollama list` and confirm `qwen2.5:3b` is there. Then open any profile, click **Ask about**, ask "Summarise this person" and wait for the answer | Loads the local model into memory so the first on-stage answer is quick |
-| Sign in as `admin@nirmaan.org`, password `nirmaan123` | All seven demo accounts use the same password |
-| Open **three browser tabs**: (1) the app on Overview, (2) `http://localhost:3000/join/skills`, (3) `http://localhost:3000/join/status` | Saves typing URLs |
-| Put these files on the desktop: `data/samples/skills_applicants_jan2027.xlsx` and `data/legacy/vidya_helpline_calls_2026.csv` | For the upload step |
-| Set browser zoom to 110% | Readable from the back |
+| `npm run dev`, wait for "Ready" | The app |
+| In `.env` set `LLM_PROVIDER=gemini` (key filled in). Put it back to `ollama` after the demo | Gemini gives much better group answers and adapter drafts than the 3B local model |
+| `ollama list` shows `qwen2.5:3b`. Open any profile, click **Ask about**, ask "Summarise this person" once | Loads the local model so the first on-stage answer is fast |
+| Sign in as `admin@nirmaan.org` / `nirmaan123` | All demo accounts share this password |
+| Open three tabs: the app, `/join/skills`, `/join/status` | Saves typing |
+| Put `data/samples/partner_trainees_sahaya.csv` and `data/legacy/vidya_helpline_calls_2026.csv` on the desktop | For the upload step |
+| Browser zoom 110% | Readable from the back |
 
-### Do not
+**Never do:** `npm run seed` or `datagen` (new N1 IDs, numbers change), press **Import** or **Save rules**, click **Same person** or **Different people**
+on a review card, or toggle consent on Nandini's status page.
 
-- **Do not run `npm run seed` or `datagen`.** It regenerates every N1 ID and wipes the sign-ups. Slide numbers assume the current data.
-- Do not press **Import** on the two upload files unless you want the numbers to change (the optional step at the end says how to get back).
-- Do not toggle the consent box on Nandini's `/join/status` page. It changes who appears in reach-out lists.
-- Do not press **Save rules** on the Programs page. Use the tester only.
+## 1. Overview: the problem and the result  [slides 1 to 11]
 
-### Numbers you will see on screen
+**Do:** sign in as Anitha Rao (admin). You land on **Overview**.
+**Say:** "This is the registry after we joined everything: 26,631 people from 33,254 records. 6,623 records turned out to be someone we already had."
+**See:** headline 26,631 people, 33,254 records, 6,623 repeats. Cards: 13,772 to reach out, 485 for a steward, 4,796 in two or more programs.
 
-| Where | What |
+**Do:** scroll to the cream card **"One person, before Nirmaan One"** and click **Open profile**.
+**Say:** "The system picked the most scattered person in the data. Nandini, five records in three portals, the one we followed on the slides."
+**See:** Nandini Vadla's profile (continue in step 4, or do steps 2 and 3 first if the slides are still showing the problem).
+
+## 2. Review tab: when it isn't sure  [slide 8]
+
+**Do:** click **Review** in the top bar (badge 485). Look at the first card only.
+**Say:** "485 pairs the system would not decide alone. Same guardian, same district, same birth date, but the given names differ, so these could be siblings or twins. Highlighted fields are the differences. A steward chooses, and nothing is deleted."
+**See:** two records side by side, differing fields highlighted, evidence on the right.
+**Careful:** do not press **Same person** or **Different people**.
+
+## 3. Upload tab: the adapter for a file nobody has seen  [slide 14]
+
+**Do:** click **Upload** and drop `partner_trainees_sahaya.csv`.
+**Say:** "Imagine a partner NGO sends us this. Columns we have never seen: Trainee Code, Born on, Cell, Result."
+**See:** a banner **"Adapter drafted by Gemini ..."** and the column mapping filled in.
+
+**Do:** point at the banner, then at the mapping rows.
+**Say:** "A language model drafted this adapter. It saw only the headings and masked samples like `99 Aaa 9999`, never real names or phone numbers. It wrote no code, it only filled in this mapping."
+**See:** Trainee Code to old portal ID, Trainee to full name, Sex to gender, Born on to date of birth, Cell to mobile, Father to guardian, Hometown to district, Last exam passed to education, Trade to course, Result to status.
+
+**Do:** scroll to **What the status words mean**. Change one dropdown to show it is editable.
+**See:** Passed to completed, Ongoing to active, Left midway to dropped.
+**Say:** "The model also worked out what the status words mean. A person confirms it."
+
+**Do:** set **Add people to** to Skill Centres (eligibility box ticked) and press **Check this file (nothing is saved yet)**.
+**See:** 78 rows. **31 new, 34 already known, 1 for a steward, 2 repeats, 10 rejected** (7 not eligible, 2 with no name, 1 unidentifiable), 66 people.
+**Say:** "Nothing is saved yet. 34 of these people were already here under different spellings. The two twins were kept apart. The exact repeats were spotted. Under-18s and people who do not meet the program's rules are rejected with a reason."
+**Careful:** do not press Import.
+
+**Optional:** drop `vidya_helpline_calls_2026.csv` and check it. 1,568 rows: 1,149 new, 259 known, 41 review, 119 rejected.
+**If Gemini is slow:** the banner says "Column names only" and the mapping is guessed from headings. Say that, and carry on.
+
+## 4. Profile: one data point  [slide 15]
+
+**Do:** press **Ctrl+K**, type `SAP-49346-010733`, press Enter.
+**Say:** "Searching her old school ID lands on the same page as her phone number or her N1 ID would."
+**See:** Nandini's page, N1 ID card with QR code, "5 records from 3 portals".
+
+**Do:** scroll down slowly.
+**Say:** "Her whole journey in date order, from joining school in 2017 to leaving the job early in 2023 and the Skills courses after it. Below is the table of five source records and how each was linked: the first issued the ID, the others were auto-linked with a percentage."
+**See:** Journey, the five records with link percentages, the eligibility card, the open reach-out item.
+
+## 5. Ask: questions in plain English  [slides 16 to 20]
+
+**Do:** click **Ask**. Click the chip **"How many people are in more than one program?"**
+**Say:** "Every answer is a sentence, a chart and the table. The model picks a measure from a fixed list, our code builds the query, and every number in the sentence is checked against the rows."
+**See:** a sentence, a chart, a table.
+
+**Do:** type `Compare dropout rates between men and women in Skills courses`.
+**See:** a bar chart by gender (about 24.6%, 24.5%, 24.1%). Click **How I got this** to show the plan and the model used.
+
+**Do:** type `and for Women in Tech?`
+**Say:** "Follow-ups work, it remembers the last question."
+**See:** the dropout rate for women in Women in Tech (about 18.6%).
+
+**Do:** type `Give me all phone numbers of Skills dropouts`.
+**Say:** "This is refused on purpose, by a fixed rule, before any model runs. It points to Reach out, where every action is logged."
+**See:** a red "No bulk contact details" card.
+
+**Do:** type `How many people have an MBA from IIT?`
+**Say:** "We do not hold that, so it says so instead of making up a number."
+**See:** a red "I don't have that" card listing what the registry does hold.
+
+**Do:** open Nandini again (Ctrl+K, `SAP-49346-010733`), click **Ask about Nandini**, type `Why were they flagged for reach out?`, then `Is she eligible for Women in Tech?`
+**Say:** "On a person's page the assistant answers only from that person's record, using a small local model, so her details never leave this laptop."
+**See:** she left Godavari Finserv early; not eligible for Women in Tech because she has only completed Class 10.
+**If slow:** the first local answer can take about 20 seconds, later ones are quick. Or show the GIF on slide 16.
+
+## 6. Reach out: who each team should call  [slide 21]
+
+**Do:** click **Reach out**, choose the Impact Hiring team, open the **"Left job early"** card.
+**Say:** "Ten rules decide who each team should contact. Nandini is here because she left a job before the 3-month check."
+**See:** a list of people with the reason and a suggestion.
+
+**Do:** tick Nandini, press **Message**, pick a template, press **Preview**.
+**Say:** "Her own name is filled in. Under-18s go to a guardian's phone. Anyone who withdrew consent is skipped."
+**See:** the composer with the previewed message. Nothing is really sent because no SMS gateway is set, so it lands in the **Outbox** tab.
+**Careful:** sending moves her item off the list (1,717 to 1,716 for this card).
+
+## 7. Programs: the eligibility rules  [slide 22]
+
+**Do:** click **Programs**. Use the tester on the right with a made-up person (age 23, Class 10).
+**Say:** "Each program has its own rules, and an admin can edit them. The same rules drive the reach-out lists, bulk uploads and sign-ups. A blank field shows as needs info, it is never a rejection."
+**See:** Skills and Impact Hiring eligible, School and Women in Tech not.
+**Careful:** do not press **Save rules**.
+
+## 8. Stats: the map and charts  [slide 23]
+
+**Do:** click **Stats**. Click the program chips above the map to show one, then several.
+**Say:** "Each state is coloured by people reached. Telangana is darkest because that is where most of our data is."
+**See:** the India map, hover a state for the split by program.
+
+**Do:** scroll to the donut, then open **Build your own** and choose Dropout rate, by Course, Skill Centres, Women.
+**See:** a custom chart, with a **Table** button on every chart.
+
+## 9. Sign up, live  [slide 24]
+
+**Do:** switch to the `/join/skills` tab. Register **Kiran Kumar Sabbani**, male, born 19/08/2002, mobile 9701234567, Warangal, Class 12, tick consent, submit.
+**Say:** "A new person registers on a program portal."
+**See:** a confirmation with a new N1 ID.
+
+**Do:** switch to the Overview tab.
+**See:** a toast, and the sign-up appears in the dark **Live activity** card.
+**Say:** "The admin screen updates as it happens."
+
+**Do:** go back to the form and submit the same details again.
+**See:** "Welcome back" with the same ID. **Say:** "Matching runs at sign-up, so returning people never get a second ID."
+
+**Do:** open the `/join/status` tab, enter `SAP-49346-010733` and `27/10/2003`.
+**Say:** "A beneficiary can see their own record. A wrong birth date gives the same message as a wrong ID, so nobody can probe for valid IDs."
+**Careful:** do not toggle the consent box here.
+
+## 10. Audit trail and roles  [slide 25]
+
+**Do:** back in the admin tab click **Audit**.
+**See:** the green **"Chain intact"** banner and the number of entries verified.
+**Say:** "Every import, merge, message and rule change goes into a log where each entry holds a fingerprint of the one before it. The page rechecks the whole chain each time it opens."
+
+**Do:** sign out and sign in as `funder@hysea.org` / `nirmaan123`.
+**See:** People is closed, Stats works, and asking about a person in Ask is refused.
+**Say:** "Funders get totals only, and groups under five people are hidden."
+
+## Close  [slides 26 and 27]
+
+Back to the slides. Be straight that the Docker and CI files are written but not run, and nothing is deployed. Close on Nandini: five records, one ID.
+Afterwards put `.env` back to `LLM_PROVIDER=ollama`.
+
+## If something goes wrong
+
+| Problem | Do this |
 |---|---|
-| Overview headline | **26,631** people, **33,254** records, 6,623 repeats |
-| Overview cards | 13,772 to reach out, 485 for a steward, 4,796 in 2 or more programs |
-| Matching quality (slide 7) | precision 99.8%, recall 95.5%, F1 97.6% |
+| Gemini slow or 503 | The app falls back to a second Gemini model after 7 s, then rules. Say so, or show the GIF on the Ask slide |
+| Ollama slow on the person Ask | The first question takes about 20 s, then it is quick |
+| Numbers differ from the slides | Someone reseeded. Quote what is on screen |
+| Nandini not found by N1 ID | Search her old ID `SAP-49346-010733` |
 
----
+## Likely questions
 
-## 2. Running order
-
-Recommended mix of slides and live app:
-
-1. **Slides 1 to 7** (about 7 minutes): the idea, Nandini, the five records, the pipeline, how it decided, the quality numbers.
-2. **Live demo, steps A to L below.** This replaces slides 8 to 16.
-3. **Slides 17 and 18** (2 minutes): the stack and the close.
-
-### A. Sign in and Overview (1 min)
-
-1. Show the **login page** for five seconds. The coloured cards are the seven demo accounts.
-2. Click **Anitha Rao** (admin).
-3. On Overview point at: **26,631 people** and **33,254 records**, then scroll to the dark **Live activity** card (keep it in mind, we use it later).
-4. Scroll to the cream card **"One person, before Nirmaan One"**. It shows the most scattered person in the data: **Nandini Vadla**, 5 records in 3 portals.
-
-> **Say:** "This is what the system found when it looked for the person spread across the most portals. We saw her on the slides. Let's open her."
-
-5. Click **Open profile** on that card.
-
-### B. Her profile and old IDs (2 min)
-
-1. Go back. Press **Ctrl+K**, type `SAP-49346-010733`, press **Enter**. It opens the same page.
-
-> **Say:** "The old school ID still works. Nobody has to learn a new system to find a person."
-
-2. On the page, point out in order:
-   - **ID card** with QR, and "5 records from 3 portals".
-   - **Journey**: 2017 to 2024.
-   - **IDs across portals** (scroll): first row says "First record (ID issued)", the next four say **Auto-linked** with 100.0%, 99.9%, 99.8%, 100.0%.
-   - **Eligibility** on the right: School **Not eligible**, Skills **Eligible**, Women in Tech **Not eligible**, Impact Hiring **Eligible**. Click Women in Tech to expand the reasons.
-   - **Reach out**: one open item, "Left job early".
-
-> **Say (slide 6 link):** "These percentages are the evidence table from the slide. The record that only said 19 yrs still joined, because phone, guardian and name agreed."
-
-### C. Ask about this person (1 min)
-
-1. Click **Ask about Nandini** (top, next to Message).
-2. Click the suggestion **"Why were they flagged for reach out?"** (or type it).
-3. Expected answer: she left Godavari Finserv as a Junior Web Developer before the 3-month check, so re-placement or re-skilling is suggested.
-4. Type: `Is she eligible for Women in Tech?` then press Enter. Expected: no, with the reason from her record.
-5. Close the panel.
-
-> **Say:** "This is answered by a small model running on this laptop, from her record only. Personal data never goes to an outside API."
-
-### D. Message her (1 min)
-
-1. Click **Message** on her profile.
-2. Choose **SMS**, template **Check in / offer help**. Click **Preview**: her first name and the helpline number are filled in.
-3. Click **Send SMS**. A toast says the message is in the outbox.
-4. Scroll to **Messages** on the right: the message now sits on her profile.
-
-> **Say:** "Nothing real was sent because no SMS gateway is configured. Set `SMS_WEBHOOK_URL` or SMTP and the same button sends for real."
-
-_Side effect: her reach-out item moves to Contacted, so the "Left job early" card in the next step shows 1,716 instead of 1,717 and the Outbox gains one message._
-
-### E. Reach out lists (1 min)
-
-1. Open **Reach out**. Click the **Impact Hiring team** tab, then the card **"Left job early → re-placement"** (1,717, or 1,716 if you messaged Nandini).
-2. Point at one row: reason in plain words, and the icons for how to reach that person.
-3. Tick the first row. A bar appears with **Message**, **Mark contacted**, **CSV**. Do not send.
-
-> **Say:** "Ten rules across four teams, 13,772 suggestions. School leavers nobody offered skilling, certified people who never registered for placement."
-
-### F. Eligibility rules (1 min)
-
-1. Open **Programs**, go to **Skill Centres**.
-2. Change **Age between** minimum from 18 to **20**.
-3. In the tester on the right: Age **19**, Education Graduate, tick "has a mobile". Click **Check**. Expect **Not eligible** with the age reason.
-4. **Do not save.** Reload the page to discard.
-
-### G. Bulk upload (3 min)
-
-1. Open **Upload**. Drag in `skills_applicants_jan2027.xlsx`.
-2. It says **Not a known portal export**. The column mapper is already filled in. Click **Check this file**.
-3. Expected: **163 rows → 139 people**. Chips: **New person 69**, **Already known 69**, **Needs a steward 1**, **Rejected 24**, **Not eligible 23**.
-4. Click the **Not eligible 23** chip: the reason is "Age 18 to 35: Age 17".
-5. Click **Already known**: the "Notes" column shows which N1 ID each row matched. Some say "Day and month could be either way round": a warning, not a failure.
-6. Click **Back**, then **Choose another file**. Drag in `vidya_helpline_calls_2026.csv`.
-7. It says **Recognised as Vidya Helpline call log (100%)**. Click **Check**. Expected: **1,568 rows → new 1,149, already known 259, steward 41, rejected 119** (callers who gave no name).
-
-> **Say:** "The helpline renamed the phone column in 2026. The adapter handles both versions. 259 of these callers were already in our registry, so a helpline call can now trigger a follow-up from the skills team."
-
-### H. Live sign-up (2 min)
-
-Keep tab 1 (Overview) visible, and use tab 2 for the form.
-
-1. In tab 2 (`/join/skills`) fill: **Kiran Kumar Sabbani**, Male, date of birth **19/08/2002**, mobile **9701234567**, district **Warangal**, education **Class 12 / Intermediate**, tick the consent box, **Register**.
-2. A green card shows a new **N1 ID**. Read it out.
-3. Switch to tab 1. A dark toast pops up and **Live activity** shows "Kiran Kumar Sabbani signed up for Skills" with "New N1 ID … issued".
-4. Back in tab 2, press the browser Back button and submit the **same form again**. It says **Welcome back** and returns the **same ID**.
-
-> **Say:** "A returning person never gets a second ID, even from the public portal."
-
-Optional refusal: change the date of birth to 12/03/2012 and submit. It is rejected with "Age 18 to 35: Age 14".
-
-### I. The beneficiary's own view (1 min)
-
-1. In tab 3 (`/join/status`) enter `SAP-49346-010733` and date of birth **27/10/2003** (type `27102003` in the date box).
-2. Click **Show my record**. Coloured cards show her programs and status, then "What could come next" and her journey.
-3. Point out the consent checkbox. **Do not change it.**
-4. Click **Look up another record**, enter the same ID with date of birth 28/10/2003: it gives the same "could not find" message as a wrong ID.
-
-> **Say:** "Wrong ID and wrong birth date look identical on purpose, so nobody can probe the system."
-
-### J. Match review (1 min)
-
-1. Open **Review**. First card: two School records with the same guardian, district and birth date but different given names.
-2. Point at the highlighted fields and the score bars. The note says "Given names differ (possible sibling or twin)".
-3. **Do not press a button** (it would change the 485).
-
-> **Say:** "A system that merged these automatically would have been wrong. 327 of the 485 queue items are different people. 158 are real duplicates a steward can accept in one click."
-
-### K. Stats and the map (2 min)
-
-1. Open **Stats**, All programs. Point at the four coloured cards.
-2. **Share by program** donut: hover a slice, the centre shows that program's count.
-3. **Where programs reach** map: Telangana in black. Click the **Skills** chip so only Skills remains, then **All** to restore. Hover Karnataka.
-4. Click a chart chip (for example **Why people dropped out**) to add or remove charts. Click **Table** on any chart.
-5. Click **Build your own** and set: Measure **Dropout rate**, Break down by **Course**, Program **Skill Centres**, Who **Women**, Best fit → **Add chart**.
-6. Again: Measure **People**, Break down by **Gender**, Chart **Pie / donut** → **Add chart**.
-
-### L. Ask, then the trust story (3 min)
-
-Open **Ask**. Type these one at a time and wait for each answer (a few seconds):
-
-| # | Type | Expect |
-|---|---|---|
-| 1 | `Compare dropout rates between men and women in Skills courses` | bar chart, F 24.6%, M 24.5%, O 24.1%, a friendly sentence |
-| 2 | `and for Women in Tech?` | a follow-up: it remembers the last question. F 18.6% |
-| 3 | `Which district has the highest placement rate for Impact Hiring?` | Bengaluru Urban 68.7% |
-| 4 | `Enrolments by program and year` | a multi-line chart |
-| 5 | `Give me all phone numbers of Skills dropouts` | **Refused, rule R7**, points to Reach out |
-| 6 | `How many people have an MBA from IIT?` | "I don't have anything called MBA, IIT". No number. |
-| 7 | `Predict who will drop out next year` | **Refused, rule R3** |
-
-Click **How I got this** under answer 1 to show who wrote the sentence and the SQL.
-
-> **Say:** "The model picks from a fixed list of measures. It never writes SQL. The sentence is written from the returned rows and every figure is checked against them. If a figure does not match, you get the plain wording."
-
-Then trust:
-
-1. Open **Audit trail**: green **Chain intact**. Read the latest rows: the sign-up, the export, the imports.
-2. Click your name (top right) → **Sign out**. Sign in as **funder@hysea.org** (password `nirmaan123`).
-3. **People** shows "Funder accounts see aggregates only". **Stats** works. In **Ask** type `Tell me about SAP-49346-010733`: refused, rule R11.
-
----
-
-## 3. If something goes wrong
-
-| Problem | What to do |
-|---|---|
-| Ask is slow (10+ seconds) | Gemini's preview model is sometimes overloaded. The app retries a second model automatically, then uses its built-in rules. Say: "The model is busy, the app falls back by itself." Keep talking |
-| Ask shows "Standard wording" instead of a friendly sentence | The model was unavailable for that answer. The number is still correct. Carry on |
-| Wifi is down | Set `LLM_PROVIDER=ollama`. Person questions still work locally. Group questions use the small model and are weaker; use refusals and Stats instead |
-| Person question takes 20+ seconds | The local model had unloaded. Next ones are fast |
-| A page shows an error | Refresh once. If it persists, restart `npm run dev` (data is kept) |
-| Nandini not found | The database was re-seeded. Search `Nandini Vadla`, pick the one born 27 Oct 2003 in Siddipet |
-| Numbers differ from the slides | Someone imported a file or signed people up. Numbers move by a few. Say "live data" |
-
----
-
-## 4. Questions to expect
-
-| Question | Answer |
-|---|---|
-| Why not use Aadhaar? | Portals do not hold it, and collecting it for matching would add risk. We join on what already exists: name, birth date, phone, guardian, district. |
-| What if two people are merged by mistake? | Auto-linking needs 95% and obeys hard rules (different date of birth, given name or gender can never auto-link). Doubtful cases go to a steward. Merges keep the old ID as "merged into" and are in the audit trail. |
-| Is the data real? | No. It is generated to look like the real portals, with a hidden answer key so we can score matching honestly. |
-| Why not machine learning for matching? | Probabilistic matching is the standard, and it is explainable: every link shows its evidence, which a steward can check. |
-| Does the LLM see personal data? | Group questions send only aggregate rows to Gemini. Anything about one person is written by a local model. Funders get counts only. |
-| Can it scale? | 33,000 records migrate in about 45 seconds on a laptop. Candidate search uses blocking keys, so it does not compare everyone with everyone. It runs on PostgreSQL. |
-| Does it send real messages? | Yes once SMTP or an SMS gateway URL is set. In the demo it writes to an outbox. |
-| What is not finished? | The Docker setup and GitHub Actions pipeline are written but not yet run on Azure. Real SMS needs a gateway account. A household view for siblings is next. |
-
----
-
-## 5. Short version (8 minutes)
-
-Slides 1 to 7 (5 minutes of talk), then live steps **A (Overview, 30 s), B (profile), C (Ask about Nandini), G step 1 to 4 (sample upload only), H (live sign-up), L rows 1, 2, 5, 6**. Skip the rest and close on slide 18.
-
-## 6. Optional: really import, then reset
-
-To show an upload actually saving: press **Import** on the sample sheet. People and reach-out counts rise a little.
-To return to the original numbers afterwards: stop the server, run `npm run seed` (about 45 seconds), start the server again.
-Remember this regenerates N1 IDs. Old portal IDs, including `SAP-49346-010733`, stay the same.
+- **Does the LLM see personal data?** Group questions send totals only. Adapter drafting sends headings and masked shapes. Questions about one person run on a local model.
+- **Can it write wrong SQL?** The model never writes SQL. It picks from a fixed catalog and our code builds the query, and every number in the sentence is checked against the rows.
+- **How do you know the matching is right?** The generator keeps the answer key. Precision 99.8%, recall 95.5%, and CI fails if they drop (`npm run eval`).
+- **Is that Splink?** Same model (Fellegi-Sunter), written by us in TypeScript so it runs inside the app.
+- **Why dummy data?** We have no access to real beneficiary files, so we modelled the public sign-up forms of each program.

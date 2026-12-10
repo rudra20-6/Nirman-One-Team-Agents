@@ -16,6 +16,7 @@ interface Analysis {
   sample: Record<string, unknown>[];
   detected: { id: string; label: string; portal: string; confidence: number; description: string } | null;
   suggested: Record<string, string>;
+  draft?: { by: string; notes: string; statusValues: Record<string, string> } | null;
 }
 interface RowOut {
   row: number;
@@ -95,7 +96,8 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
     }
     setA(j);
     setAdapterId(j.detected ? j.detected.id : "generic");
-    setMapping(j.suggested);
+    // status words drafted from the file travel in the mapping as "__status:<word>"
+    setMapping({ ...j.suggested, ...Object.fromEntries(Object.entries(j.draft?.statusValues ?? {}).map(([k, v]) => [`__status:${k}`, v as string])) });
     if (j.detected && !lockProgram) setProgram(j.detected.portal);
   }
 
@@ -210,6 +212,12 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
 
           {generic && (
             <div className="mt-5">
+              {a.draft && (
+                <div className="mb-4 rounded-[10px] bg-sig-cream p-4 text-[13px] text-ink">
+                  <b className="font-medium">Adapter drafted by {a.draft.by}.</b> It read only the column headings and masked examples of the values, no names or numbers. Check the columns below, then press the button.
+                  {a.draft.notes && <div className="mt-1 text-ink/70">Note: {a.draft.notes}</div>}
+                </div>
+              )}
               <div className="eyebrow mb-2">Which column is which</div>
               <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
                 {CANONICAL_FIELDS.filter((f) => f.key !== "program").map((f) => (
@@ -228,6 +236,26 @@ export function Uploader({ defaultProgram, lockProgram }: { defaultProgram: stri
                     </select>
                   </label>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {generic && Object.keys(mapping).some((k) => k.startsWith("__status:")) && (
+            <div className="mt-5">
+              <div className="eyebrow mb-2">What the status words mean</div>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {Object.keys(mapping)
+                  .filter((k) => k.startsWith("__status:"))
+                  .map((k) => (
+                    <label key={k} className="flex items-center gap-2 text-[12.5px]">
+                      <span className="rounded-[5px] bg-paper-2 px-1.5 py-0.5 font-mono text-[12px]">{k.slice(9)}</span>→
+                      <select value={mapping[k]} onChange={(e) => setMapping((m) => ({ ...m, [k]: e.target.value }))} className="h-7 rounded-[6px] border border-rule-strong bg-panel px-1.5 text-[12px]">
+                        {["applied", "active", "completed", "dropped"].map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
               </div>
             </div>
           )}

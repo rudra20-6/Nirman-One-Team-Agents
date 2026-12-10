@@ -1,6 +1,7 @@
 import { parseFile } from "@/lib/import/parse";
 import { detectAdapter } from "@/lib/import/adapters";
 import { suggestMapping } from "@/lib/import/map";
+import { draftAdapter } from "@/lib/import/llm-map";
 import { apiStaff } from "@/lib/session";
 
 export const maxDuration = 60;
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
     const parsed = await parseFile(file.name, Buffer.from(await file.arrayBuffer()));
     if (parsed.rows.length === 0) return Response.json({ error: "No rows found. Is the header in the first row?" }, { status: 400 });
     const det = detectAdapter(parsed.headers);
+    // a format we do not know: let the model draft the adapter (headings and masked shapes only; the person reviews it)
+    const draft = det ? null : await draftAdapter(parsed.headers, parsed.rows);
     return Response.json({
       fileName: file.name,
       kind: parsed.kind,
@@ -24,7 +27,8 @@ export async function POST(req: Request) {
       headers: parsed.headers,
       sample: parsed.rows.slice(0, 5).map((r) => Object.fromEntries(parsed.headers.map((h) => [h, r[h] instanceof Date ? (r[h] as Date).toISOString().slice(0, 10) : r[h]]))),
       detected: det ? { id: det.adapter.id, label: det.adapter.label, portal: det.adapter.portal, confidence: det.confidence, description: det.adapter.description } : null,
-      suggested: suggestMapping(parsed.headers),
+      suggested: draft?.mapping ?? suggestMapping(parsed.headers),
+      draft: draft ? { by: draft.by, notes: draft.notes, statusValues: draft.statusValues } : null,
     });
   } catch (e) {
     return Response.json({ error: `Could not read this file: ${(e as Error).message}` }, { status: 400 });
